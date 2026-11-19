@@ -1,0 +1,17 @@
+# whitelist: this tree also holds TBs of run output, so ignore everything
+/*
+
+!.gitignore
+!README.md
+!run.sh
+!config.sh
+!scaffold.sh
+
+!bin/
+bin/*
+!bin/*.py
+!bin/*.sh
+!bin/*.tsv
+
+# dated backup copies are what make "which version is correct" ambiguous
+*.bak_*
