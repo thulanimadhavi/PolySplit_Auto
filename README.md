@@ -3,7 +3,31 @@
 Reference-free separation of autopolyploid HiFi reads into haplotype piles, and
 assembly of each pile into chromosome-scale scaffolds.
 
-The method runs in two stages.
+The method runs in three stages.
+
+## Stage 0: collapsed backbone and unitig graph
+
+```
+PLOIDY=4 PEAK_HET=39 ./collapse.sh <out_prefix> <hifi reads...>
+```
+
+One hifiasm run produces both inputs the pipeline needs: the unitig graph it
+separates (`<prefix>.u.bp.p_utg.gfa`) and the collapsed backbone that gives loci
+and chromosome groups their coordinate system (`<prefix>.u.bp.p_ctg.fa`).
+
+Two settings are derived from the data rather than tuned per dataset:
+
+```
+--hom-cov   = ploidy x peak_het
+--purge-max = round(0.8 x hom-cov)
+```
+
+`peak_het` is the coverage of a single haplotype, taken from hifiasm's own estimate
+in a defaults pass, so no reference or ground truth is used. Run hifiasm once with
+defaults, read its coverage estimate from the log, then run `collapse.sh`.
+
+This stage is HiFi only. The collapse must not phase, so Hi-C and ONT are kept out
+of it; they enter at stages 1 and 2.
 
 ## Stage 1: separate reads into haplotypes
 
@@ -60,6 +84,7 @@ and scipy.
 ## Layout
 
 ```
+collapse.sh    stage 0 driver, the backbone and unitig graph
 run.sh         stage 1 driver, steps 0-9
 scaffold.sh    stage 2 driver, steps 10-11
 config.sh      defaults and required variables

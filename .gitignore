@@ -6,6 +6,7 @@
 !run.sh
 !config.sh
 !scaffold.sh
+!collapse.sh
 
 !bin/
 bin/*
