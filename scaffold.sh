@@ -17,9 +17,19 @@ HAPHIC=${HAPHIC:-/binfo-nas4/projects/hapAsm/tools/HapHiC}
 HIFIASM=${HIFIASM:-/binfo-nas4/projects/hapAsm/tools/hifiasm-0.19.8/hifiasm}
 MINIMAP2=${MINIMAP2:-minimap2}
 SEQKIT=${SEQKIT:-seqkit}
+SAMTOOLS=${SAMTOOLS:-samtools}
+BWA=${BWA:-bwa}
+SAMBLASTER=${SAMBLASTER:-samblaster}
 TH=${TH:-16}
 HIC_PAIRS=${HIC_PAIRS:-200000000}
 PY=${PY:-python3}
+
+miss=
+for t in "$HIFIASM" "$MINIMAP2" "$SEQKIT" "$SAMTOOLS" "$BWA" "$SAMBLASTER"; do
+  command -v "$t" >/dev/null 2>&1 || miss="$miss $t"
+done
+[ -x "$HAPHIC/haphic" ] || miss="$miss $HAPHIC/haphic"
+[ -z "$miss" ] || { echo "missing on PATH:$miss"; echo "set the matching variable, or activate the env that has them"; exit 1; }
 
 CHROMGRP=$RUN/chromgrp.pkl
 ASSIGN=$RUN/read_pile_assembly.tsv
@@ -46,7 +56,7 @@ for p in $(seq 1 "$K"); do
     echo "[10] hifiasm pile$p rc=$? $(date '+%F %T')" >> "$L"
   fi
   awk -v p=$p '/^S/{print ">p"p"_"$2"\n"$3}' hifiasm_$p/pile$p.asm.bp.p_ctg.gfa > pile$p.fa
-  samtools faidx pile$p.fa
+  $SAMTOOLS faidx pile$p.fa
   awk -v p=$p '/^>/{next}{t+=length($0)}END{printf "[10] pile%s assembly %.1f Mb\n", p, t/1e6}' pile$p.fa >> "$L"
 done
 
@@ -58,17 +68,17 @@ for p in $(seq 1 "$K"); do
   # all Hi-C against this one haplotype: the other haplotypes' reads land on homologous
   # positions, so they still inform ORDER even though they carry no haplotype identity
   if [ ! -s HiC.filtered.bam ]; then
-    [ -s ref.fa ] || { cp $OUT/pile$p.fa ref.fa; samtools faidx ref.fa; }
-    [ -s ref.fa.bwt ] || bwa index ref.fa 2> bwa_index.log
+    [ -s ref.fa ] || { cp $OUT/pile$p.fa ref.fa; $SAMTOOLS faidx ref.fa; }
+    [ -s ref.fa.bwt ] || $BWA index ref.fa 2> bwa_index.log
     echo "[11] pile$p bwa start $(date '+%F %T')" >> "$L"
     IFS=',' read -r -a _r1 <<< "$HIC_R1"; IFS=',' read -r -a _r2 <<< "$HIC_R2"
-    bwa mem -5SP -t $TH ref.fa \
+    $BWA mem -5SP -t $TH ref.fa \
       <(zcat -f "${_r1[@]}" | head -n $((HIC_PAIRS*4))) \
       <(zcat -f "${_r2[@]}" | head -n $((HIC_PAIRS*4))) 2> bwa_mem.log \
-      | samblaster 2> samblaster.log \
-      | samtools view - -@ 6 -S -h -b -F 3340 -o HiC.bam.tmp
+      | $SAMBLASTER 2> samblaster.log \
+      | $SAMTOOLS view - -@ 6 -S -h -b -F 3340 -o HiC.bam.tmp
     mv -f HiC.bam.tmp HiC.bam
-    $HAPHIC/utils/filter_bam HiC.bam 1 --nm 3 --threads 12 | samtools view - -b -@ 6 -o f.tmp
+    $HAPHIC/utils/filter_bam HiC.bam 1 --nm 3 --threads 12 | $SAMTOOLS view - -b -@ 6 -o f.tmp
     mv -f f.tmp HiC.filtered.bam
     echo "[11] pile$p bwa+filter done $(date '+%F %T')" >> "$L"
   fi

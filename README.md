@@ -81,6 +81,11 @@ each other in size instead of 3-13x.
 hifiasm, HapHiC, bwa, samblaster, samtools, minimap2, seqkit, python3 with numpy
 and scipy.
 
+`scaffold.sh` checks for all of these before it starts and names any that are
+missing, rather than failing part way through. Each tool can be pointed at
+directly with the matching variable (`SAMTOOLS=`, `BWA=`, `MINIMAP2=`,
+`SEQKIT=`, `SAMBLASTER=`, `HIFIASM=`, `HAPHIC=`) if it is not on `PATH`.
+
 ## Layout
 
 ```
