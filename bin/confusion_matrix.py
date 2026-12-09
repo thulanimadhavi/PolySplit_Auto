@@ -11,7 +11,7 @@ as in PolySplit-Allo). Both axes are then haplotype indices relative to that chr
 matching, so the counts pool across chromosomes and the diagonal is 'correct'.
 usage: confusion_matrix.py TRUTH_PAF ASSIGN_TSV [K]
 """
-import sys
+import re, sys
 from collections import defaultdict, Counter
 import numpy as np
 from scipy.optimize import linear_sum_assignment
@@ -19,14 +19,14 @@ from scipy.optimize import linear_sum_assignment
 TRU, AS = sys.argv[1], sys.argv[2]
 K = int(sys.argv[3]) if len(sys.argv) > 3 else 4
 
+hp = re.compile(r'^(.*)_([1-9][0-9]*)$')
 best = {}
 for l in open(TRU):
     p = l.split('\t')
     if len(p) < 12: continue
-    t = p[5]
-    if '_' not in t: continue
-    c, h = t.rsplit('_', 1)
-    if not h.isdigit() or int(h) > K: continue
+    m = hp.match(p[5])
+    if not m or int(m.group(2)) > K: continue
+    c, h = m.group(1), m.group(2)
     mq = int(p[11]); b = best.get(p[0])
     if b is None or mq > b[2]: best[p[0]] = (c, int(h), mq)
 truth = {r: (c, h) for r, (c, h, mq) in best.items() if mq >= 20}
@@ -69,10 +69,16 @@ for i in range(K):
 print(f"  {'total':8}" + ''.join(f'{int(CM[:,j].sum()):>12,}' for j in range(K + 1)) + f"{int(NT):>12,}")
 
 corr = np.array([CM[i][i] for i in range(K)])
-P = [100*corr[j]/CM[:,j].sum() for j in range(K) if CM[:,j].sum()]
-R = [100*corr[i]/CM[i].sum()   for i in range(K) if CM[i].sum()]
-acc = 100*corr.sum()/NT; mp, mr = np.mean(P), np.mean(R)
+# keep per-class arrays aligned by class index; a class with an empty denominator is dropped
+# from its own macro average only
+pc = [100*corr[j]/CM[:,j].sum() if CM[:,j].sum() else None for j in range(K)]
+rc = [100*corr[i]/CM[i].sum()   if CM[i].sum()   else None for i in range(K)]
+f1c = [None if (p is None or r is None or p + r == 0) else 2*p*r/(p+r)
+       for p, r in zip(pc, rc)]
+fmt = lambda v: ' '.join('  -  ' if x is None else f'{x:.1f}' for x in v)
+mean = lambda v: np.mean([x for x in v if x is not None]) if any(x is not None for x in v) else float('nan')
+acc = 100*corr.sum()/NT
 print(f"\n  Acc  {acc:.1f}   (diagonal {int(corr.sum()):,} / {int(NT):,})")
-print(f"  Prec {mp:.1f}   per class: {' '.join(f'{x:.1f}' for x in P)}")
-print(f"  Rec  {mr:.1f}   per class: {' '.join(f'{x:.1f}' for x in R)}")
-print(f"  F1   {2*mp*mr/(mp+mr):.1f}")
+print(f"  Prec {mean(pc):.1f}   per class: {fmt(pc)}")
+print(f"  Rec  {mean(rc):.1f}   per class: {fmt(rc)}")
+print(f"  macroF1 {mean(f1c):.1f}   per class: {fmt(f1c)}")

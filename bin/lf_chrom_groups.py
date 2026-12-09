@@ -97,15 +97,33 @@ if NCH>0:
         if SOFT<=0: return base
         res=size[k[0]]+size[k[1]]
         return base*(1.0 if res<=EXP else (EXP/res)**SOFT)
+    # LF_GRPGEOM=oe_top1: rank merges by enrichment x contact concentration instead of enrichment
+    # alone (concentration = largest contig pair's share of the inter-group contact). A real join
+    # concentrates contact on one contig pair; a fusion from centromere clustering spreads it.
+    # TESTED AND REJECTED as a default 19 Nov 2026. It recovers exactly the merge's whole cost on
+    # Hypericum (81.3 -> 89.3% purity, = the pre-merge ceiling: chr2 reunited, chr3 regains a group)
+    # and is a no-op on potato/banana/xjd/sainfoin, but it destroys AlBVR2: 92.4 -> 67.2%, 0 -> 4
+    # chimeric groups. AlBVR2 needs 14 merges and the enrichment score already costs it nothing
+    # (pre-merge purity 92.4% = post-merge), so there the product only lets concentration license
+    # merges with below-random enrichment (oe 0.950, 0.994). The merge has ~8 points of headroom on
+    # one dataset of six and is already optimal on the rest. Left off; use only to reproduce this.
+    GEOM=os.environ.get('LF_GRPGEOM','')
     while len(big)>NCH:
         cg=collections.Counter(); tg=collections.Counter()
+        plist=collections.defaultdict(list)
         for (a,b),v in cc.items():
             if a==b or a not in g or b not in g: continue
             ga,gb=g[a],g[b]; tg[ga]+=v; tg[gb]+=v
-            if ga!=gb and ga in big and gb in big: cg[tuple(sorted((ga,gb)))]+=v
+            if ga!=gb and ga in big and gb in big:
+                k=tuple(sorted((ga,gb))); cg[k]+=v; plist[k].append(v)
         if not cg: break
         S=sum(tg.values())
-        ga,gb=max(cg,key=lambda k: mscore(k,cg,tg,S))
+        def gkey(k):
+            sc=mscore(k,cg,tg,S)
+            if GEOM!='oe_top1': return sc
+            pl=plist[k]; t=sum(pl)
+            return sc*(max(pl)/t if t>0 else 0.0)
+        ga,gb=max(cg,key=gkey)
         for x in list(g):
             if g[x]==gb: g[x]=ga
         size[ga]+=size[gb]; size[gb]=0       # keep sizes current; before 19 Oct this was never updated
