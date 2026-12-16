@@ -16,3 +16,4 @@ bin/*
 
 # dated backup copies are what make "which version is correct" ambiguous
 *.bak_*
+!CHANGES_v7.md

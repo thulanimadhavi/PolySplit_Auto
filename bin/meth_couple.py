@@ -26,6 +26,10 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--out', default='Mloc')
 ap.add_argument('--pairs', default=None, help='cached pair table, written if absent')
 ap.add_argument('--cov-scale', action='store_true', default=True)
+ap.add_argument('--min-calls', type=float, default=-1,
+                help='calls needed at a site; <0 = median per-site depth')
+ap.add_argument('--min-shared', type=int, default=-1,
+                help='shared sites needed to score a pair; <0 = median shared-site count')
 a = ap.parse_args()
 D = os.path.join(os.environ['LF_WORK'], '')
 csre = re.compile(r'([:\*\+\-~])([0-9]+|[A-Za-z]+)')
@@ -73,7 +77,10 @@ if not os.path.exists(PAIRS):
         for ln in fh:
             u, p, m, t = ln.rstrip('\n').split('\t')
             if u in runs: rows.append((u, int(p), float(m), float(t)))
-    mc = float(np.median([r[3] for r in rows])) if rows else 0.0
+    mc = a.min_calls
+    if mc < 0:
+        mc = float(np.median([r[3] for r in rows])) if rows else 0.0
+    print(f'[meth] min calls per site = {mc:.1f}', flush=True)
     site = defaultdict(dict)
     for u, p, m, t in rows:
         if t < mc: continue
@@ -99,7 +106,9 @@ with open(PAIRS) as fh:
     for ln in fh:
         x, y, d, n = ln.rstrip('\n').split('\t')
         rec.append((x, y, float(d), int(n)))
-MINSHARED = int(np.median([r[3] for r in rec])) if rec else 0
+MINSHARED = a.min_shared
+if MINSHARED < 0:
+    MINSHARED = int(np.median([r[3] for r in rec])) if rec else 0
 rec = [r for r in rec if r[3] >= MINSHARED]
 med_d = float(np.median([r[2] for r in rec]))
 med_n = float(np.median([r[3] for r in rec]))

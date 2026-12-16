@@ -51,22 +51,87 @@ if FILT:
         held={b for b,v in dens.items() if v>thr}
         print('LF_GRPFILT=%g: holding out %d of %d contigs (%.1f%% of span) as repeat-like, density > %.4g'
               %(q,len(held),len(blen),100*sum(blen[b] for b in held)/max(sum(blen.values()),1),thr))
+# LF_GRPNORM: what to divide the raw contact by. vc (default, unchanged) uses each contig's
+# observed total contact; len uses its length; re uses its restriction-site count from
+# LF_RECOUNTS (name, length, sites). vc absorbs every bias source but also divides away real
+# signal on contigs retained at several haploid copies; len and re do not.
+# TESTED 2026-12-10 on hypericum and both lose: integrity 79.5 (vc) -> 76.3 (re) -> 73.3 (len),
+# purity flat at 73.6/74.3/73.8, and all three still recover only 6 of 8 chromosomes while re and
+# len have TWO chromosomes claimed twice instead of one. They do balance the groups (biggest group
+# 2.56x an average chromosome under vc against 1.66x), which is the trap: balance is not purity.
+# The reason re cannot help is that GATC density is nearly uniform across the contigs that carry
+# the clustering (12.4% CV, 1.33x p5 to p95 over the 45 contigs above 1 Mb), so re is effectively
+# len, and len ignores the mappability and retained-copy bias that vc absorbs. Keep vc.
+NORM=os.environ.get('LF_GRPNORM','vc')
+RE={}
+if NORM=='re':
+    for ln in open(os.environ['LF_RECOUNTS']):
+        f=ln.rstrip('\n').split('\t'); RE[f[0]]=max(float(f[2]),1.0)
+    print('LF_GRPNORM=re: %d contigs with site counts'%len(RE))
+elif NORM!='vc':
+    print('LF_GRPNORM=%s'%NORM)
+def denom(a,b):
+    if NORM=='vc': return np.sqrt(tot[a]*tot[b])
+    if NORM=='len': return np.sqrt(float(blen[a])*float(blen[b]))
+    return np.sqrt(RE.get(a,1.0)*RE.get(b,1.0))
 G=nx.Graph()
 for b,L in blen.items():
     if b not in held: G.add_node(b)
 for (a,b),v in cc.items():
     if a==b or a in held or b in held: continue
-    w=v/np.sqrt(tot[a]*tot[b])
+    d=denom(a,b)
+    w=v/d if d>0 else 0.0
     if w>0: G.add_edge(a,b,weight=w)
+# LF_PARTIG: sequence-homology edges on the chromosome graph, from a partig run on the same
+# unitigs (LF_PARTIG_FAI gives the name order partig's sN indices refer to). Two unitigs whose
+# minimizers match over a long stretch are homologous, and homologs sit on one chromosome, so the
+# pair is same-chromosome evidence that the Hi-C graph does not carry and that no Hi-C bias touches.
+# Measured against truth on all five benchmarks at shared fraction >= 0.3: 96.5% (hypericum), 98.4%
+# (potato), 98.6% (sainfoin), 99.6% (banana) and 98.1% (xjd) of pairs are on one chromosome.
+# LF_PARTIG_W sets the total added weight as a multiple of the total Hi-C weight already in the
+# graph; 1.0 gives sequence and Hi-C equal say, the same balance rule lf_build_w_loci.py uses for
+# repulsion. Default empty = off.
+PG=os.environ.get('LF_PARTIG','')
+if PG:
+    SF=float(os.environ.get('LF_PARTIG_SF','0.3'))
+    ALPHA=float(os.environ.get('LF_PARTIG_W','1.0'))
+    nm=[ln.split('\t')[0] for ln in open(os.environ['LF_PARTIG_FAI'])]
+    pg=collections.Counter(); npair=0
+    for ln in open(PG):
+        if ln[0]!='S': continue
+        f=ln.rstrip('\n').split('\t')
+        mz=min(int(f[4]),int(f[5]))
+        if not mz or min(int(f[6])/mz,1.0)<SF: continue
+        a=ubb.get(nm[int(f[1][1:])-1]); b=ubb.get(nm[int(f[2][1:])-1])
+        if a is None or b is None or a==b or a in held or b in held: continue
+        if a>b: a,b=b,a
+        pg[(a,b)]+=1; npair+=1
+    # every edge gets the SAME weight, alpha times the median Hi-C edge. Weighting instead by the
+    # summed shared minimizers was tried first and is far worse: that sum has a heavy tail, so on
+    # hypericum one contig pair carried 21.7% of the added mass and the top ten carried 55%, Louvain
+    # contracted them, and accuracy fell 64.52 -> 62.00 while the groups LOOKED better balanced
+    # (biggest group 201.9 -> 115.1 Mb against a 78.8 Mb chromosome). Equal weight is also what the
+    # truth check supports: it found pair precision near 97% without reference to pair strength.
+    wmed=float(np.median([d['weight'] for _,_,d in G.edges(data=True)])) if G.number_of_edges() else 0.0
+    nnew=0
+    for (a,b) in pg:
+        if not (G.has_node(a) and G.has_node(b)): continue
+        if G.has_edge(a,b): G[a][b]['weight']+=ALPHA*wmed
+        else: G.add_edge(a,b,weight=ALPHA*wmed); nnew+=1
+    print('LF_PARTIG: %d pairs at shared fraction >= %g over %d contig edges, %d of them new; '
+          'each edge given %g x the median Hi-C edge weight (%.4g)'%(npair,SF,len(pg),nnew,ALPHA,wmed))
 NCH=int(os.environ.get('LF_NCHROM','0') or 0)
 T=sum(blen.values())
 def louvain(res):
     return nx.community.louvain_communities(G,weight='weight',seed=0,resolution=res)
 comms=louvain(1.0)
 if NCH>0:
-    for gam in (1,1.5,2,3,4,6,8,12,16,24,32,48,64):
+    # LF_GRPFR: largest community allowed before the merge, in average chromosomes (default 2).
+    # 0.5 splits finer, so the merge starts from purer communities; use it with LF_GRPATTACH=1.
+    FR=float(os.environ.get('LF_GRPFR','2') or 2)
+    for gam in ((1,1.5,2,3,4,6,8,12,16,24,32,48,64) if FR==2 else (1,1.5,2,3,4,6,8,12,16,24,32,48,64,96,128)):
         comms=louvain(gam)
-        if max(sum(blen.get(x,0) for x in s) for s in comms)<=2*T/NCH: break
+        if max(sum(blen.get(x,0) for x in s) for s in comms)<=FR*T/NCH: break
     print('LF_NCHROM=%d: resolution %g gives %d communities'%(NCH,gam,len(comms)))
     g={x:i for i,s in enumerate(comms) for x in s}
     size=collections.Counter()
@@ -169,6 +234,19 @@ if NCH>0:
         size=collections.Counter()
         for b in blen: size[g[b]]+=blen[b]
         big={k for k in big if size[k]>0}
+    # LF_GRPATTACH=1: contigs left outside the big groups join the big group they contact most,
+    # contact divided by the group's total. Default 0 leaves them as their own small groups.
+    if int(os.environ.get('LF_GRPATTACH','0') or 0):
+        tg=collections.Counter(); aff=collections.defaultdict(collections.Counter)
+        for (a,b),v in cc.items():
+            if a==b or a not in g or b not in g: continue
+            ga,gb=g[a],g[b]
+            if ga in big: tg[ga]+=v
+            if gb in big: tg[gb]+=v
+            if ga in big and gb not in big: aff[b][ga]+=v
+            elif gb in big and ga not in big: aff[a][gb]+=v
+        for x,c in aff.items(): g[x]=max(c,key=lambda k:c[k]/tg[k])
+        print('LF_GRPATTACH: %d small contigs attached, %.1f Mb'%(len(aff),sum(blen[x] for x in aff)/1e6))
     merged=collections.defaultdict(set)
     for x,i in g.items(): merged[i].add(x)
     comms=list(merged.values())
@@ -176,7 +254,15 @@ if NCH>0:
 comms=sorted(comms,key=lambda s:-sum(blen.get(x,0) for x in s))
 print('communities',len(comms))
 big_span=sum(blen.get(x,0) for x in comms[0])
-if NCH>0 and big_span>1.5*T/NCH:
+# LF_GRPWARN: the biggest group's span, in average chromosomes, above which it is flagged as
+# probably fusing chromosomes. Calibrated 2026-12-10 against truth on five genomes: the biggest
+# group spans 1.15x (sainfoin, 7/7 chromosomes recovered), 1.36x (xjd, 8/8), 1.59x (banana, 11/11),
+# 1.66x (potato, 12/12) and 2.56x (hypericum, 6/8). The old 1.5x threshold fired on banana and
+# potato, which are both perfect; 2.0x separates all five. n=5, so this is a calibration and not
+# a law. A Fiedler-cut conductance detector was tried instead and is WORSE: it ranks potato
+# (12/12) at 0.39 of its own dataset median against hypericum (6/8) at 0.47, a false positive.
+WARNX=float(os.environ.get('LF_GRPWARN','2.0') or 2.0)
+if NCH>0 and big_span>WARNX*T/NCH:
     print('WARNING: biggest group spans %.2fx an average chromosome (%.1f Mb vs %.1f Mb expected) - it probably fuses %d chromosomes.'%(big_span*NCH/T,big_span/1e6,T/NCH/1e6,round(big_span*NCH/T)))
 if big_span>0.5*T:
     print('WARNING: one group holds %.1f%% of the backbone - chromosome grouping has collapsed.'%(100*big_span/T))
