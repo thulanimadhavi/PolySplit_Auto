@@ -29,10 +29,6 @@ iu = np.triu_indices(N, 1)
 print('co-association: mean %.3f, frac at 1.0 %.3f, frac at 0.0 %.3f'
       % (Cf[iu].mean(), (Cf[iu] >= 0.999).mean(), (Cf[iu] <= 0.001).mean()), flush=True)
 np.save(D + OUT + '_coassoc.npy', Cf)
-# turn the co-association into a coupling the annealer can read directly: centre it at chance
-# agreement (1/K) so pairs that agreed more often than chance attract and the rest repel, then
-# scale as lf_build_w_loci.py scales W. R is zero because the consensus carries no separate
-# repulsion, so lf_anneal4.py is run with --lam 0 on it.
 M = Cf - 1.0/K
 np.fill_diagonal(M, 0.0)
 sM = float(np.abs(M).sum())

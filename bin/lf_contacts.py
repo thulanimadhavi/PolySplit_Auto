@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-"""Piece index and piece x piece Hi-C contact matrix (C.npz, idx.pkl). Same construction as the research
-prep2.py, without its backbone-bin occupancy table, which the data-defined loci no longer use. Reads NO truth.
-usage (LF_WORK set): lf_contacts.py"""
 import os, pickle, numpy as np, scipy.sparse as sp
 D = os.path.join(os.environ['LF_WORK'], '')
 P = pickle.load(open(D + 'prep1.pkl', 'rb')); utg_piece = P['utg_piece']; piece_reads = P['piece_reads']

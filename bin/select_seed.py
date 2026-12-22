@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Pick one seed labelling by globally summed energy, instead of co-association consensus.
-
-Scores every arm_*.pkl by  E = -1/2 sum_{same chromosome group, same pile} (W - lam*R)[i,j]
-summed over ALL groups, and prints them lowest first. The per-group energies the annealer logs
-agree across seeds to ~1e-5 and cannot rank them; the sum over all groups, including the small
-groups the log omits (n<150), can.
-
-Measured against the shipped consensus (ALL-READ, 5 datasets, 2026-11-04):
-  sainfoin 93.8->95.6  hypericum 62.5->65.1  xjd 78.4->78.3  banana 89.4->92.2  potato 69.0->71.3
-  mean +1.88, which is 67% of the oracle headroom. Correlations with accuracy are weak
-  (-0.46 to +0.07) so this is a rank-1 heuristic, not a calibrated score.
-usage (LF_WORK set): select_seed.py --lam LAM [--write NAME] [runs...]
-"""
 import os,sys,pickle,argparse,numpy as np
 D=os.path.join(os.environ['LF_WORK'],'')
 ap=argparse.ArgumentParser()
@@ -25,8 +12,6 @@ a=ap.parse_args()
 runs=a.runs or [f'arm_seed{i}' for i in range(2,12)]+['arm_none']
 W=np.load(D+a.M+'_W.npy'); R=np.load(D+a.M+'_R.npy')
 np.fill_diagonal(W,0.); np.fill_diagonal(R,0.)
-# score on the SAME objective the annealer minimised, or the ranking is of a function
-# nothing optimised. nu must be the value passed to lf_anneal4.py --nu.
 if a.nu!=0:
     P=np.load(D+a.M+'_P.npy'); np.fill_diagonal(P,0.)
 else: P=None
@@ -45,9 +30,6 @@ for r in runs:
         m=np.zeros(K)
         for i in idx:
             if lab[i]<K: m[lab[i]]+=pr[i]
-        # a chromosome group that uses fewer than K labels has left a homolog with nowhere to go,
-        # so that labelling is wrong by construction. Needs no truth. Groups holding under 0.2% of
-        # the read mass are ignored as fragments.
         if m.sum()>=0.002*pr.sum() and int((m>0).sum())<K: nbad+=1
         for k in range(K):
             ii=idx[lab[idx]==k]

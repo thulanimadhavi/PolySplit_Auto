@@ -1,14 +1,7 @@
 #!/usr/bin/env bash
-# PolySplit-Auto: re-map ALL Hi-C reads to the unitig graph so every contact is
-# attributed to a specific COPY of a locus. Pairing is recovered by name-sorting the
-# (QNAME, unitig) stream, so the input BAM may be aligned to anything (or nothing).
-# Emits: unitigA <TAB> unitigB <TAB> contact_count
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")/.." && pwd)"; source "$HERE/config.sh"
 cd "$WORK"
-# Hi-C may arrive as a BAM (aligned to anything, or unaligned) or as paired FASTQ.
-# Either way the reads are re-aligned to the raw graph here, and pairing is recovered by
-# name, so whatever the input was mapped to before does not matter.
 if [ -n "${HIC_BAM:-}" ] && [ -s "$HIC_BAM" ]; then
   echo "[hic] aligning Hi-C (BAM input) to the unitig graph $(date)"
   $SAMTOOLS view -@ 6 -F 0x900 "$HIC_BAM" 2>/dev/null \
@@ -20,11 +13,6 @@ if [ -n "${HIC_BAM:-}" ] && [ -s "$HIC_BAM" ]; then
   for x in "${st[@]}"; do [ "$x" -eq 0 ] || { echo "[hic] ERROR: BAM alignment failed (exit ${st[*]})" >&2; rm -f hic_read_utg.tsv; exit 1; }; done
 elif [ -n "${HIC_R1:-}" ] && [ -s "$HIC_R1" ]; then
   echo "[hic] aligning Hi-C (FASTQ input) to the unitig graph $(date)"
-  # R1 and R2 are aligned SEPARATELY as single-end, not as a pair: minimap2 -ax sr would
-  # otherwise impose an insert-size model, and Hi-C mates are megabases apart by design.
-  # The mates carry the same QNAME, so the name-sort below re-pairs them.
-  # Each end is written to its own file and kept once finished, so a failure on one end (a
-  # transient permission or network error, say) only costs that end on a re-run, not both.
   n=0
   for FQ in "$HIC_R1" "$HIC_R2"; do
     n=$((n+1)); [ -s "$FQ" ] || continue

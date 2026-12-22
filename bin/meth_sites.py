@@ -1,7 +1,4 @@
 #!/usr/bin/env python3
-# Per-EXACT-POSITION 5mC on each unitig. Saved once so later analyses never
-# need to re-align. Same MM/ML orientation handling as before.
-# Output: unitig <TAB> unitig_pos <TAB> meth <TAB> total
 import sys, re
 COMP=str.maketrans("ACGTNacgtn","TGCANtgcan")
 cig_re=re.compile(r'(\d+)([MIDNSHP=X])')
@@ -57,10 +54,6 @@ for ln in sys.stdin:
         p_bam=(L-1-p_orig) if rev else p_orig
         ref=r2ref.get(p_bam)
         if ref is None: continue
-        # No probability cutoff. A hard call at some ML value would be a tuned threshold;
-        # instead accumulate the EXPECTED number of methylated calls, sum(p), which is the
-        # sufficient statistic and throws away nothing. Stored in millionths so the packed
-        # counter stays integral.
         key=(ui<<32)|ref
         v=acc.get(key,0)
         acc[key]=v + (1<<40) + int(round(1e6*pr/255.0))

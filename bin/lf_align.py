@@ -7,7 +7,6 @@ lab, pg, ok = d['labels'].copy(), d['pg'], d['solved']
 u2p = {}
 for ln in open(D + 'pieces.tsv'):
     f = ln.rstrip('\n').split('\t'); u2p[f[0]] = pidx.get(f[1])
-# contacts between label k of one group and label l of another
 C = collections.defaultdict(lambda: np.zeros((K, K)))
 for ln in open(D + 'hic_utg_pairs.tsv'):
     u, v, c = ln.rstrip('\n').split('\t'); a, b = u2p.get(u), u2p.get(v)

@@ -1,0 +1,7 @@
+dataset	ploidy	peak_hom	peak_het	hom_cov	purge_max	hifi	ont	hic_r1	hic_r2
+banana	3	142	69	207	166	BENCH_ROOT/banana_3x/raw/hifi/SRR24235289_hifi.fastq.gz	BENCH_ROOT/banana_3x/raw/ont/SRR24235288_ont.fastq.gz	BENCH_ROOT/banana_3x/raw/hic/SRR24235286_1.fastq.gz	BENCH_ROOT/banana_3x/raw/hic/SRR24235286_2.fastq.gz
+potato	4	50	24	96	77	BENCH_ROOT/phap_desiree/run/desiree.hifi.fastq.gz	-	POTATO_HIC/P26805_101_S268_L003_R1_001.fastq.gz.1	POTATO_HIC/P26805_101_S268_L003_R2_001.fastq.gz.1
+hypericum	4	62	30	120	96	BENCH_ROOT/hypericum_4x/work/hifi.fq.gz	-	BENCH_ROOT/hypericum_4x/work/hic_R1.fq.gz	BENCH_ROOT/hypericum_4x/work/hic_R2.fq.gz
+sainfoin	4	105	52	208	166	BENCH_ROOT/sainfoin_4x/raw/hifi/SRR35106268_hifi.fastq.gz	-	BENCH_ROOT/sainfoin_4x/raw/hic/SRR35120262_1.fastq.gz,BENCH_ROOT/sainfoin_4x/raw/hic/SRR35120263_1.fastq.gz	BENCH_ROOT/sainfoin_4x/raw/hic/SRR35120262_2.fastq.gz,BENCH_ROOT/sainfoin_4x/raw/hic/SRR35120263_2.fastq.gz
+xjd	4	44	22	88	70	BENCH_ROOT/msativa_4x_gt/SRR11285798_subreads.fastq.gz	BENCH_ROOT/msativa_4x_gt/xjd_ont/SRR9026575_1.fastq.gz,BENCH_ROOT/msativa_4x_gt/xjd_ont/SRR9026576_1.fastq.gz	BENCH_ROOT/msativa_4x_gt/xjd_hic/SRR9026577_1.fastq.gz,BENCH_ROOT/msativa_4x_gt/xjd_hic/SRR9026578_1.fastq.gz	BENCH_ROOT/msativa_4x_gt/xjd_hic/SRR9026577_2.fastq.gz,BENCH_ROOT/msativa_4x_gt/xjd_hic/SRR9026578_2.fastq.gz
+albvr2	4	81	39	156	125	ALBVR2_DATA/AlBVR2_revio_hifi_reads.fq	BENCH_ROOT/alfalfa_4x/phap_alfalfa/run/alfalfa.ont.fq.gz	ALBVR2_DATA/Bv_Hic_D7_D8_r1.fastq.gz	ALBVR2_DATA/Bv_Hic_D7_D8_r2.fastq.gz

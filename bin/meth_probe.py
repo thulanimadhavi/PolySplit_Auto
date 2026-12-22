@@ -1,18 +1,4 @@
 #!/usr/bin/env python3
-"""PolySplit-Auto v5 stage 6 (OPTIONAL): does per-read 5mC carry copy identity on THIS dataset?
-
-This stage is a GATE, not a labeler. Methylation was measured NULL on potato: co-locus unitig
-pairs from different copies were no more different in their per-site 5mC pattern than pairs from
-the same copy (stratified AUC 0.412 / 0.475, i.e. at or below chance). The pooled AUC of 0.662
-that looked promising was a stratification artefact of unlabelled fragment pairs.
-
-So v5 refuses to let methylation move any read until it clears a permutation null on the dataset
-in front of it. Run it on alfalfa, where ONT is much deeper per copy and basecalled on R10.4.1;
-if the AUC clears, the same machinery is already here to act on it.
-
-Reports AUC stratified by whether both unitigs carry a sequence label, because pooling those
-strata is exactly what produced the false positive on potato.
-"""
 import sys, re, argparse
 import numpy as np
 from collections import defaultdict
@@ -21,18 +7,14 @@ from scipy.stats import rankdata
 ap = argparse.ArgumentParser()
 ap.add_argument('--sites', required=True, help='unitig pos meth total (bin/meth_sites.py output)')
 ap.add_argument('--cs-paf', required=True, help='r_utg vs backbone PAF with cs:Z: tags')
-ap.add_argument('--seg-pile', required=True)
+ap.add_argument('--seg-bin', required=True)
 ap.add_argument('--truth-utg', default=None,
                 help='OPTIONAL unitig <TAB> true_copy, to measure the signal against ground truth')
 ap.add_argument('--proxy-labels', action='store_true',
-                help='no truth available: group unitigs by the PIPELINE\'s own pile labels '
+                help='no truth available: group unitigs by the PIPELINE\'s own bin labels '
                      'instead. Weaker, because the pipeline\'s errors become the proxy\'s '
                      'errors, but the permutation null still holds and a real 5mC signal '
                      'still has to beat it. Use for a species with no phased truth.')
-# These two set statistical POWER, not a decision: the gate's verdict comes from a
-# permutation null that is computed under whatever filtering is in force, so it stays valid
-# either way. They still default to the data rather than to a number: each is the median of
-# its own distribution, so half the sites and half the pairs qualify.
 ap.add_argument('--min-calls', type=float, default=-1,
                 help='calls needed at a site; <0 = median per-site depth')
 ap.add_argument('--min-shared', type=int, default=-1,
@@ -41,10 +23,10 @@ ap.add_argument('--perm', type=int, default=200, help='label permutations for th
 a = ap.parse_args()
 csre = re.compile(r'([:\*\+\-~])([0-9]+|[A-Za-z]+)')
 
-pile = {}
-for ln in open(a.seg_pile):
+bin = {}
+for ln in open(a.seg_bin):
     f = ln.rstrip('\n').split('\t')
-    if len(f) >= 3: pile[f[0]] = int(f[2])
+    if len(f) >= 3: bin[f[0]] = int(f[2])
 
 truth = {}
 PROXY = False
@@ -55,12 +37,12 @@ if a.truth_utg:
     sys.stderr.write(f'[meth] unitigs with a true copy: {len(truth):,}\n')
 elif a.proxy_labels:
     PROXY = True
-    truth = dict(pile)
+    truth = dict(bin)
     sys.stderr.write(f'[meth] PROXY MODE: no truth given, grouping by the pipeline\'s own '
                      f'labels ({len(truth):,} unitigs). Read the verdict as "does 5mC agree '
                      f'with the sequence labels", not as ground truth.\n')
 
-want = set(truth) if truth else set(pile)
+want = set(truth) if truth else set(bin)
 bestaln = {}
 for ln in open(a.cs_paf):
     f = ln.rstrip('\n').split('\t')
@@ -68,7 +50,6 @@ for ln in open(a.cs_paf):
     u = f[0]
     if u not in want: continue
     bl = int(f[10])
-    # no length cutoff: only the single best alignment per unitig is kept anyway
     if u in bestaln and bestaln[u][0] >= bl: continue
     bestaln[u] = (bl, f)
 
@@ -147,15 +128,13 @@ if not truth:
     sys.exit(0)
 
 if PROXY:
-    # every unitig in the proxy carries a pipeline label by construction, so the
-    # labelled/unlabelled stratification that mattered on potato does not apply here.
     S_all, D_all = [], []
     for (x, y), d in scored.items():
         if x not in truth or y not in truth: continue
         (S_all if truth[x] == truth[y] else D_all).append(d)
     obs = auc(S_all, D_all)
-    print('=== does 5mC agree with the pile labels? (PROXY: no ground truth) ===')
-    print(f'  same pile {len(S_all):,}   different pile {len(D_all):,}   '
+    print('=== does 5mC agree with the bin labels? (PROXY: no ground truth) ===')
+    print(f'  same bin {len(S_all):,}   different bin {len(D_all):,}   '
           + (f'AUC {obs:.3f}' if obs is not None else '(too few pairs)'))
     if obs is None:
         print('\n[meth] GATE: cannot decide, too few co-locus pairs. No relabelling.')
@@ -169,10 +148,10 @@ if PROXY:
     print(f'\n[meth] GATE  observed AUC {obs:.3f}   permutation null {null.mean():.3f} '
           f'+/- {null.std():.3f}   p = {pv:.3f}')
     if obs > 0.5 and pv < 0.05:
-        print('[meth] PASS (proxy): 5mC tracks the pile structure on this dataset. Worth '
+        print('[meth] PASS (proxy): 5mC tracks the bin structure on this dataset. Worth '
               'using as a tie-breaker. Confirm against real truth before claiming it.')
     else:
-        print('[meth] FAIL (proxy): 5mC does not track the pile structure here. No reads moved.')
+        print('[meth] FAIL (proxy): 5mC does not track the bin structure here. No reads moved.')
     sys.exit(0)
 
 strata = {'both LABELLED (real substrate)': ([], []),
@@ -183,7 +162,7 @@ for (x, y), d in scored.items():
     if x not in truth or y not in truth: continue
     sc = truth[x] == truth[y]
     (S_all if sc else D_all).append(d)
-    lx, ly = x in pile, y in pile
+    lx, ly = x in bin, y in bin
     key = 'both LABELLED (real substrate)' if (lx and ly) else \
           ('both UNLABELLED (fragments)' if not (lx or ly) else 'mixed')
     strata[key][0 if sc else 1].append(d)

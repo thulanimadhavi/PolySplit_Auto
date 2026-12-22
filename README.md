@@ -1,190 +1,166 @@
 # PolySplit-Auto
 
-Reference-free separation of autopolyploid HiFi reads into haplotype piles, and
-assembly of each pile into chromosome-scale scaffolds.
+PolySplit-Auto separates the long reads of an autopolyploid into K haplotype bins, one bin
+per haplotype of the genome, and assembles each bin into chromosome-scale scaffolds. It
+needs only the long reads, Hi-C data from the same individual, the ploidy K and the
+chromosome number C. It uses no reference genome, no parental data and no truth labels.
 
-The method runs in three stages.
+This repository holds the version used in the paper (v7).
 
-## Stage 0: collapsed backbone and unitig graph
+## Method in brief
 
-```
-PLOIDY=4 PEAK_HET=39 ./collapse.sh <out_prefix> <hifi reads...>
-```
+The pipeline has four stages. The names below are the ones used in the paper.
 
-One hifiasm run produces both inputs the pipeline needs: the unitig graph it
-separates (`<prefix>.u.bp.p_utg.gfa`) and the collapsed backbone that gives loci
-and chromosome groups their coordinate system (`<prefix>.u.bp.p_ctg.fa`).
-
-Two settings are derived from the data rather than tuned per dataset:
-
-```
---hom-cov   = ploidy x peak_het
---purge-max = round(0.8 x hom-cov)
-```
-
-`peak_het` is the coverage of a single haplotype, taken from hifiasm's own estimate
-in a defaults pass, so no reference or ground truth is used. Run hifiasm once with
-defaults, read its coverage estimate from the log, then run `collapse.sh`.
-
-This stage is HiFi only. The collapse must not phase, so Hi-C and ONT are kept out
-of it; they enter at stages 1 and 2.
-
-## Stage 1: separate reads into haplotypes
-
-```
-K=4 BACKBONE=/path/to/p_ctg.fa ./run.sh <work_dir>
-```
-
-Steps 0-9. The pipeline builds a unitig graph, recruits reads to segments, joins
-unmerged unitigs into paths, finds loci where paths overlap, groups the collapsed
-backbone into chromosomes with Louvain community detection, scores Hi-C contacts
-between paths, and labels paths with a Potts model solved by simulated annealing.
-One labelling is selected per chromosome group by globally summed energy. Merged
-(shared) unitigs are then placed by Hi-C within their own chromosome group.
-
-Main outputs in the work directory:
-
-| file | contents |
-|---|---|
-| `read_pile.tsv` | read to pile, before shared blocks |
-| `read_pile_shared.tsv` | read to pile, one pile per read (quote this one) |
-| `read_pile_assembly.tsv` | shared-block reads dealt between piles, for assembly |
-| `chromgrp.pkl` | the Louvain chromosome groups, reused by stage 2 |
-| `eval_shared.txt` | accuracy against truth, when a truth PAF is given |
-
-## Stage 2: assemble and scaffold each haplotype
-
-```
-K=4 NCHR=8 HIFI=... HIC_R1=... HIC_R2=... BACKBONE=... ./scaffold.sh <work_dir> <out_dir>
-```
-
-Step 10 assembles each pile with hifiasm. Step 11 scaffolds it.
-
-Scaffolding does not ask Hi-C which contigs share a chromosome, because stage 1
-already determined that. Each pile's contigs are aligned to the collapsed backbone
-and inherit the chromosome group of their best-matching backbone region, and those
-groups are handed to HapHiC in place of its clustering step. HapHiC then only
-orders and orients contigs within each group, and builds the pseudomolecules.
-
-This matters because all Hi-C reads are aligned to each single haplotype. Reads
-from the other haplotypes land at homologous positions, so they still inform the
-order of contigs along a chromosome, but they carry no haplotype identity, which
-is what defeats clustering. Supplying the groups keeps the ordering signal and
-discards the clustering those reads would have corrupted.
-
-On a tetraploid alfalfa dataset this raised the anchored fraction from a mean of
-71.2% to 99.4% across four haplotypes, with chromosome groups within 1.2-1.7x of
-each other in size instead of 3-13x.
+| Stage | What it does | Programs |
+|---|---|---|
+| Pre-assembly | One hifiasm run set to merge the haplotypes gives the unitig graph and the primary contigs | `collapse.sh` |
+| A. From reads to paths | Fits the haploid read depth, classifies unitigs by copy number, joins uncollapsed and low-depth unitigs into paths, recruits each read to a unitig | `depth_fit.py`, `lf_pieces.py` |
+| B. Intervals and chromosome groups | Places unitigs on the primary contigs, counts Hi-C contacts, groups primary contigs into C chromosome groups by Louvain modularity maximisation, breaks misjoined contigs | `hic_contacts.sh`, `lf_prep.py`, `lf_contacts.py`, `lf_chrom_groups.py`, `lf_break.py` |
+| C. Haplotype labelling | Builds must-link weights from Hi-C contact and cannot-link weights from shared intervals, minimises a K-state Potts energy by simulated annealing, selects one of eleven solutions, aligns labels between chromosome groups, applies a majority vote over graph neighbours to low-depth unitigs | `lf_build_w_loci.py`, `lf_anneal4.py`, `select_seed.py`, `lf_align.py`, `lf_finalize.py` |
+| D. Read labelling and assembly | Places collapsed unitigs by Hi-C contact, passes bins to reads, assembles each bin with hifiasm and scaffolds it with HapHiC on the chromosome groups of stage B | `shared_blocks.py`, `scaffold.sh`, `transfer_groups.py` |
 
 ## Requirements
 
-hifiasm, HapHiC, bwa, samblaster, samtools, minimap2, seqkit, python3 with numpy
-and scipy.
+| Tool | Version used in the paper |
+|---|---|
+| hifiasm | 0.19.8 |
+| minimap2 | 2.31 |
+| samtools | 1.24 |
+| BWA-MEM | 0.7.19 |
+| SAMBLASTER | 0.1.26 |
+| HapHiC | 1.0.7 |
+| seqkit | any recent version |
+| Python 3 with NumPy, SciPy, NetworkX | NumPy 1.26.4, SciPy 1.13.1, NetworkX 3.2.1 |
 
-`scaffold.sh` checks for all of these before it starts and names any that are
-missing, rather than failing part way through. Each tool can be pointed at
-directly with the matching variable (`SAMTOOLS=`, `BWA=`, `MINIMAP2=`,
-`SEQKIT=`, `SAMBLASTER=`, `HIFIASM=`, `HAPHIC=`) if it is not on `PATH`.
+BWA-MEM, SAMBLASTER, HapHiC and seqkit are needed only for the assembly step
+(`scaffold.sh`). Each tool is taken from `PATH`, or from the matching variable
+(`HIFIASM=`, `MINIMAP2=`, `SAMTOOLS=`, `BWA=`, `SAMBLASTER=`, `SEQKIT=`, `PY=`).
+`HAPHIC=` is the HapHiC folder.
+
+## Input
+
+| Input | Variable |
+|---|---|
+| Long reads (HiFi), FASTQ | `READS` |
+| Hi-C read pairs from the same individual, FASTQ or BAM | `HIC_R1` and `HIC_R2`, or `HIC_BAM` |
+| Ploidy K | `K` |
+| Chromosome number C | `LF_NCHROM` |
+
+## Running
+
+**1. Pre-assembly.** Run hifiasm once at default settings and read the depth of one
+haplotype (`peak_het`) from its log. Then:
+
+```
+PLOIDY=4 PEAK_HET=39 THREADS=32 ./collapse.sh asm/sample reads.fastq.gz
+```
+
+This runs hifiasm with `--n-hap K --hom-cov K*peak_het --purge-max 0.8*hom-cov -l 3 -s 0.40`
+and writes the unitig graph `asm/sample.u.bp.p_utg.gfa` and the primary contigs
+`asm/sample.u.bp.p_ctg.fa`.
+
+**2. Read separation** (stages A to C and the read labelling of stage D).
+
+```
+K=4 LF_NCHROM=8 THREADS=32 \
+WORK=run/sample \
+UTG_GFA=asm/sample.u.bp.p_utg.gfa \
+BACKBONE=asm/sample.u.bp.p_ctg.fa \
+READS=reads.fastq.gz \
+HIC_R1=hic_R1.fastq.gz HIC_R2=hic_R2.fastq.gz \
+./run.sh
+```
+
+A run that stops can be started again with the same command; finished steps are reused.
+
+**3. Assembly and scaffolding of each bin.**
+
+```
+K=4 NCHR=8 HIFI=reads.fastq.gz \
+HIC_R1=hic_R1.fastq.gz HIC_R2=hic_R2.fastq.gz \
+BACKBONE=asm/sample.u.bp.p_ctg.fa \
+./scaffold.sh run/sample asm_bins/sample
+```
+
+## Output
+
+Files in the work folder of step 2.
+
+| File | Contents |
+|---|---|
+| `read_bin_shared.tsv` | read, bin. Every placed read has one bin. This is the partition that is graded |
+| `read_bin_assembly.tsv` | read, bin. Reads of a collapsed unitig are dealt among its bins. This is the partition that is assembled |
+| `seg_bin.tsv` | unitig, path, bin |
+| `shared_blocks.tsv` | collapsed unitigs and the bins they were placed in |
+| `breaks.tsv` | primary contigs that were cut, and where |
+| `chromgrp.pkl` | the chromosome groups, reused by `scaffold.sh` |
+| `log_select.txt` | energy of each of the eleven solutions and the one selected |
+
+Files in the output folder of step 3, for bin `i`:
+
+| File | Contents |
+|---|---|
+| `bin<i>.fa` | contigs of the bin |
+| `scaffold_<i>/build/scaffolds.fa`, `scaffolds.agp` | scaffolds of the bin |
+| `scaffold_<i>/map/` | Hi-C contact map of the scaffolds |
+| `SCAFFOLD.log` | scaffold groups and anchored length per bin |
+
+## Settings
+
+Every constant has the same value on all genomes. The defaults are the values used in
+the paper.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `LF_SEEDS` | 11 | number of annealing solutions; one is selected |
+| `LF_RESTARTS` | 40 | random restarts of the annealer per connected component |
+| `MAPQ` | 20 | lowest mapping quality of a Hi-C alignment |
+| `LF_SC_MINLEN` | 20000 | shortest low-depth unitig kept (bp) |
+| `LF_GRPFR` | 0.5 | community size limit, as a share of the average chromosome length |
+| `LF_GRPATTACH` | 1 | attach each remaining contig to the chromosome group it contacts most |
+| `LF_BREAK` | 1 | break misjoined primary contigs |
+| `LF_BREAK_SCORE` | 2.5 | breaking score |
+| `LF_BREAK_MINLEN` | 10e6 | matching bases needed on each side of a cut |
+| `LF_ALIGN` | 1 | align labels between chromosome groups |
+| `LF_LOWNB` | 2 | majority vote over graph neighbours for low-depth unitigs |
+
+`PYTHONHASHSEED=0` is set inside `run.sh`, so two runs on the same input give the same
+labels.
+
+## Grading against a truth assembly
+
+When a haplotype-resolved assembly exists, align the reads to it and give the PAF as
+`TRUTH_PAF`. Its sequences must be named `<chromosome>_<haplotype>`, for example `chr1_3`.
+`run.sh` then writes `eval_shared.txt`: the share of reads placed, the K-way accuracy
+among them and the read accuracy over all truth-labelled reads. `bin/confusion_matrix.py`
+gives precision, recall and F1 per haplotype.
+
+## Results in the paper
+
+Read accuracy on the five benchmark genomes, with the share of truth-labelled reads placed.
+
+| Genome | K | C | Reads placed (%) | Read accuracy (%) |
+|---|---|---|---|---|
+| *Onobrychis viciifolia* | 4 | 7 | 100.0 | 99.2 |
+| *Musa acuminata* | 3 | 11 | 100.0 | 92.8 |
+| *Medicago sativa* | 4 | 8 | 98.0 | 82.0 |
+| *Solanum tuberosum* | 4 | 12 | 96.6 | 74.6 |
+| *Hypericum maculatum* | 4 | 8 | 90.5 | 69.2 |
+
+## Supplementary material
+
+The supplementary methods, tables and figures cited in the paper are in
+[`SUPPLEMENTARY.md`](SUPPLEMENTARY.md).
 
 ## Layout
 
 ```
-collapse.sh    stage 0 driver, the backbone and unitig graph
-run.sh         stage 1 driver, steps 0-9
-scaffold.sh    stage 2 driver, steps 10-11
-config.sh      defaults and required variables
-bin/           the per-step programs
+collapse.sh        pre-assembly
+run.sh             read separation
+scaffold.sh        assembly and scaffolding of each bin
+config.sh          inputs and defaults
+bin/               the programs called by the three drivers
+SUPPLEMENTARY.md   supplementary methods, tables and figures of the paper
+supplementary/     figures of the supplementary material
+benchmark/         scripts that produced the tables and figures of the paper
 ```
-
-## Reproducing the paper, and one validated option that is off by default
-
-The defaults reproduce the method as published. Two notes on that.
-
-`LF_SC_LOW=1` admits unitigs below half the single-haplotype depth as paths as well,
-with `LF_SC_MINLEN` (default 20000) as a length floor. Measured on all five benchmark
-genomes with eleven annealing seeds per arm, as read accuracy:
-
-| genome | default | LF_SC_LOW=1 | change | p |
-|---|---|---|---|---|
-| O. viciifolia | 94.28 | 96.08 | +1.80 | 0.002 |
-| S. tuberosum | 71.33 | 72.98 | +1.64 | <0.001 |
-| H. maculatum | 65.05 | 66.38 | +1.33 | 0.003 |
-| M. sativa | 78.36 | 78.75 | +0.39 | <0.001 |
-| M. acuminata | 90.56 | 89.81 | -0.74 | 0.149 |
-| mean | | | +0.88 | |
-
-Each figure is the mean over the eleven seeds, so it is not one draw: the four gains are
-significant and the single loss is not, and on S. tuberosum and M. sativa the two
-eleven-seed distributions do not overlap. It is off by default because the published
-Methods define a path as a merge of unitigs at copy number one and report 1,942 to 14,774
-paths per genome, while this option gives 9,745 to 22,915. Turn it on for new data; leave
-it off to run the method as described in the paper.
-
-The length floor exists for cost rather than accuracy. Without it M. sativa builds 63,773
-paths and the dense coupling and repulsion matrices grow from 1 GB to 30 GB.
-
-`LF_BREAK=1` breaks chimeric primary contigs before chromosome grouping. hifiasm sometimes
-joins two chromosomes in one primary contig. The whole contig then goes to one chromosome
-group, and the foreign part is labelled inside the wrong chromosome. With this option a
-primary contig is cut where one side contacts a different chromosome group at least
-`LF_BREAK_SCORE` (default 2.5) times more strongly than any other group, and grouping is
-repeated until no cut is found. Only sides of at least `LF_BREAK_MINLEN` (default 10e6)
-aligned bases are considered. The cuts are listed in `breaks.tsv` in the work folder, and the
-parts are named `<contig>#<start>`. Measured on all five benchmark genomes, as read
-accuracy:
-
-| genome | default, selected | LF_BREAK=1, selected | default, mean of 11 | LF_BREAK=1, mean of 11 |
-|---|---|---|---|---|
-| O. viciifolia | 95.7 | 98.5 | 94.29 | 98.11 |
-| M. acuminata | 92.3 | 90.3 | 90.53 | 90.95 |
-| M. sativa | 80.9 | 81.3 | 78.32 | 78.70 |
-| S. tuberosum | 72.6 | 72.7 | 71.35 | 71.34 |
-| H. maculatum | 65.6 | 64.8 | 65.23 | 65.66 |
-| mean | 81.42 | 81.52 | 79.94 | 80.95 |
-
-The means of the eleven solutions are the comparison to trust; they are computed before
-collapsed-unitig placement and so sit below the selected values. The gain is on
-O. viciifolia, where two primary contigs join chr7 with chr2 and chr2 with chr1, and the
-option does no harm on the other four. The selected values on M. acuminata and
-H. maculatum are lower although their means are higher, because the selection chooses
-among solutions of nearly equal energy. The score threshold was chosen on these five
-genomes and has not been tested on another. It is off by default because the published
-Methods group whole primary contigs.
-
-`PYTHONHASHSEED=0` is set in `run.sh` and was not set for the published runs. Without it
-stage 6 labels move about 2.4% between runs on byte-identical input, through string hash
-ordering inside de-chimerize. Results here are therefore stable from run to run, and will
-sit within that 2.4% of the published values rather than matching them exactly.
-
-`LF_GRPFR=0.5 LF_GRPATTACH=1` changes how primary contigs are grouped into chromosomes. By
-default the Louvain resolution is raised until no community is larger than two average
-chromosomes, and the large communities are then merged down to the chromosome number.
-`LF_GRPFR=0.5` lowers that size limit to half an average chromosome, so the merge starts from
-smaller and purer communities. `LF_GRPATTACH=1` then attaches every primary contig that is
-outside the large groups to the large group it contacts most, with the contact divided by
-the group's total contact. Use the two together. Measured on all five benchmark genomes, as
-read accuracy:
-
-| genome | default, selected | finer grouping, selected | default, mean of 11 | finer grouping, mean of 11 |
-|---|---|---|---|---|
-| O. viciifolia | 95.7 | 93.9 | 94.29 | 95.14 |
-| M. acuminata | 92.3 | 92.0 | 90.53 | 91.45 |
-| M. sativa | 80.9 | 80.8 | 78.32 | 78.34 |
-| S. tuberosum | 72.6 | 72.9 | 71.35 | 71.34 |
-| H. maculatum | 65.6 | 67.5 | 65.23 | 68.00 |
-| mean | 81.42 | 81.42 | 79.94 | 80.85 |
-
-The gain is on H. maculatum, where chromosome purity of the groups rises from 73.6% to 84.1%
-and all eleven solutions (66.8 to 69.8) are above the default's selected value. One
-chromosome there (chr1) still has no group of its own. With `LF_BREAK=1` as well, the
-selected values are 98.1, 89.7, 81.2, 72.9 and 70.3 and the means of eleven are 97.93, 90.03,
-78.70, 71.35 and 67.99. On O. viciifolia, M. acuminata and S. tuberosum a single primary
-contig is longer than half a chromosome, so the size limit cannot be met and the resolution
-stops at its highest value (128).
-
-`LF_ALIGN=1` makes pile labels consistent between chromosome groups after labelling, using the
-Hi-C contacts between groups. It removes the seed-to-seed spread on banana (88.8-93.3 becomes
-92.6-92.9) and does not lower the mean on any of the five genomes. Off by default.
-
-Since 2026-12-13 all five options above are ON by default. To reproduce the earlier method set
-`LF_SC_LOW=0 LF_BREAK=0 LF_GRPFR=2 LF_GRPATTACH=0 LF_ALIGN=0`.

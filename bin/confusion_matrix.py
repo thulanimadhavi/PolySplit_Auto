@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Read-level confusion matrix for an autopolyploid read separation, with Acc/Prec/Rec/F1
-derived FROM the matrix so a reader can verify every number by hand.
-
-Rows    = the read's true reference haplotype (1..K) of its chromosome.
-Columns = the haplotype predicted for it, plus 'unasg' for reads the method left out or put in a
-          group the matching did not select.
-Because an autopolyploid reference's haplotype numbering is arbitrary per chromosome, the one-to-one
-group->haplotype matching that maximises agreement is computed PER CHROMOSOME (best K of N groups,
-as in PolySplit-Allo). Both axes are then haplotype indices relative to that chromosome's own
-matching, so the counts pool across chromosomes and the diagonal is 'correct'.
-usage: confusion_matrix.py TRUTH_PAF ASSIGN_TSV [K]
-"""
 import re, sys
 from collections import defaultdict, Counter
 import numpy as np
@@ -53,7 +41,6 @@ for c, cc in cnt.items():
     for (g, h), v in cc.items():
         if g in sel: CM[h - 1][sel[g]] += v
         else:        CM[h - 1][K] += v               # group not selected -> unassigned
-# reads the method gave no group at all
 nog = Counter()
 for r, (c, h) in truth.items():
     if r not in asg: nog[h] += 1
@@ -69,8 +56,6 @@ for i in range(K):
 print(f"  {'total':8}" + ''.join(f'{int(CM[:,j].sum()):>12,}' for j in range(K + 1)) + f"{int(NT):>12,}")
 
 corr = np.array([CM[i][i] for i in range(K)])
-# keep per-class arrays aligned by class index; a class with an empty denominator is dropped
-# from its own macro average only
 pc = [100*corr[j]/CM[:,j].sum() if CM[:,j].sum() else None for j in range(K)]
 rc = [100*corr[i]/CM[i].sum()   if CM[i].sum()   else None for i in range(K)]
 f1c = [None if (p is None or r is None or p + r == 0) else 2*p*r/(p+r)

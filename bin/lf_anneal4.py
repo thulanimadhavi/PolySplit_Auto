@@ -1,26 +1,4 @@
 #!/usr/bin/env python3
-"""K=4 piece naming by SA + block moves, with an optional external field on the incoming labels.
-
-ENERGY, per chromosome, over a full labelling l of its pieces:
-    E(l) = -1/2 * sum_{i!=j} M_ij [l_i==l_j],      M = W - lam*R
-  W  locus-matched excess contact: for every backbone locus b the pieces sitting at b are the
-     collapsed homolog copies of that locus, all at the same genomic separation from any other
-     piece i, so cis distance-decay cancels exactly inside the comparison;
-     W_ij += c(i,j) - mean_{j' at b} c(i,j').  Sums to zero per comparison.
-  R  same-locus repulsion: two pieces occupying the same backbone interval cannot be the same
-     homolog.  Scaled per locus by the contact evidence that locus generates, so lam is
-     dimensionless.
-SEARCH: many random restarts of Metropolis annealing on single-node moves, then alternating
-  (a) block-permutation moves - take a contiguous run of pieces along the backbone and apply
-      one of the 24 relabelings of {1..4} to the whole block at once; this is the only move that
-      can repair a phase SWITCH, which single-node moves cannot escape, and
-  (b) greedy single-node ICM,
-until neither improves.  Best energy over restarts wins.
-Components of the coupling graph are solved separately; their arbitrary label names are then
-matched (Hungarian on read mass) to the incoming pipeline labels so that the components of one
-chromosome end up in one frame.  Renaming never changes a partition.
-Reads seg_pile.tsv / read_seg.tsv / rutg_on_backbone.tsv / hic_utg_pairs.tsv.  NO truth.
-"""
 import sys,pickle,argparse,time,itertools,numpy as np,scipy.sparse as sp
 from scipy.optimize import linear_sum_assignment
 from collections import defaultdict,Counter
@@ -43,7 +21,6 @@ pr=np.array([I['piece_reads'][p] for p in pieces],dtype=np.float64)
 inc=np.zeros(N,dtype=np.int32); cnt=defaultdict(Counter)
 for u,pc in utg_piece.items(): cnt[pidx[pc]][utg_pile[u]]+=nru.get(u,0)+1
 for i,c in cnt.items(): inc[i]=c.most_common(1)[0][0]-1
-# piece -> chromosome group, dominant backbone contig, position
 gw=defaultdict(Counter); cw=defaultdict(Counter); posw=defaultdict(lambda: defaultdict(float))
 for u,rs in P['bb_rows'].items():
     i=pidx[utg_piece[u]]
@@ -86,7 +63,6 @@ def icm(Ms,l,G,rng,Pn,iters=200):
         if moved==0: break
     return l,G
 def blockpass(Ms,l,G,wins,Pn):
-    """block-permutation moves; wins = list of index arrays into the component"""
     n=len(l); nacc=0
     for A in wins:
         lA=l[A]
@@ -109,7 +85,6 @@ def blockpass(Ms,l,G,wins,Pn):
         l[A]=newl; nacc+=1
     return l,G,nacc
 def make_windows(nodes_pc,nodes_pos,rng,nmax=200000):
-    """contiguous runs along the backbone, all scales, within one contig"""
     n=len(nodes_pc); order=np.lexsort((nodes_pos,nodes_pc)); wins=[]
     bnd=[0]+[i for i in range(1,n) if nodes_pc[order[i]]!=nodes_pc[order[i-1]]]+[n]
     for bi in range(len(bnd)-1):

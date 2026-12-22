@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Prep: build piece-level tables from seg_pile / read_seg / rutg_on_backbone / hic_utg_pairs.
-Reads NO truth."""
 import sys, pickle, numpy as np
 from collections import defaultdict, Counter
 import os; D=os.path.join(os.environ['LF_WORK'], '')
 
-# 1. unitig -> piece, current pile
 utg_piece={}; utg_pile={}
-for ln in open(D+'seg_pile.tsv'):
+for ln in open(D+'seg_bin.tsv'):
     p=ln.rstrip('\n').split('\t')
     utg_piece[p[0]]=p[1]; utg_pile[p[0]]=int(p[2])
-print('unitigs in seg_pile', len(utg_piece), 'distinct pieces', len(set(utg_piece.values())))
+print('unitigs in seg_bin', len(utg_piece), 'distinct pieces', len(set(utg_piece.values())))
 
-# 2. reads per unitig
 rc=Counter()
 for ln in open(D+'read_seg.tsv'):
     p=ln.rstrip('\n').split('\t')
@@ -24,7 +20,6 @@ print('pieces with >=1 read', sum(1 for v in piece_reads.values() if v>0))
 print('pieces with >=100 reads', sum(1 for v in piece_reads.values() if v>=100))
 print('total reads on labelled unitigs', sum(piece_reads.values()))
 
-# 3. backbone placements per unitig
 bb_rows=defaultdict(list)   # utg -> [(bb,s,e,matches)]
 for ln in open(D+'rutg_on_backbone.tsv'):
     p=ln.rstrip('\n').split('\t')

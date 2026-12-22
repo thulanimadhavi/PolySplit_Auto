@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""1x read depth from the r_utg rd:i: tags: ML negative-binomial ladder over the length-weighted depth
-spectrum, candidates restricted to modes that survive smoothing at their own noise width. Identical code
-to v5 bin/eliminate.py (XJD 20, potato 23, AlBVR2 37). Prints the value on stdout.
-usage: depth_fit.py GFA [K]"""
 import sys
 import numpy as np
 from collections import namedtuple
@@ -20,12 +16,6 @@ if not RD:
 
 ONEX = a.onex
 if ONEX <= 0:
-    # A copy-number ladder is a mixture of K negative-binomial components with means
-    # 1..K times a single theta, plus a decaying component for the fragmented low-depth
-    # tips. Fit theta and the overdispersion jointly by likelihood on the length-weighted
-    # depths. Peak-picking and harmonic-product methods both fail: the tips carry so much
-    # mass at low depth that they win. On potato this returns theta=22, overdispersion 1.5,
-    # with 21 and 23 next, a smooth likelihood surface around the answer.
     from scipy.stats import nbinom
     us = [u for u in RD if u in LN]
     dep = np.array([RD[u] for u in us]); wl = np.array([LN[u] for u in us], float)
@@ -40,7 +30,6 @@ if ONEX <= 0:
         lam = max(1.0, theta / 2.0)
         comps.append(np.exp(-dep / lam) / lam)
         P = np.array(comps); pi = np.ones(K + 1) / (K + 1)
-        # EM to convergence rather than a fixed count; cap is a safety stop only
         prev = None
         for _ in range(1000):
             num = pi[:, None] * P
@@ -49,14 +38,6 @@ if ONEX <= 0:
             if prev is not None and cur - prev <= 1e-10 * abs(prev): break
             prev = cur
         return float((wl * np.log((pi[:, None] * P).sum(0) + 1e-300)).sum())
-    # The fundamental must be a MODE of the length-weighted depth spectrum. Searching a
-    # free grid lets the fit alias down to a sub-harmonic: on alfalfa a free grid returns
-    # 17 when the true ladder is 37/73, because it can put its 2x component on the main
-    # peak and let the tip component absorb the rest. Every true single-copy unitig would
-    # then be called 2-copy and this whole stage would run on the wrong unitigs.
-    # Restricting the candidates to local maxima removes that failure: alfalfa -> 37,
-    # potato -> 23 (its free-grid answer was 22; the one-bin difference is a smoothing
-    # artefact and is harmless, 66.7% vs 67.0% ALL-READ).
     mxd = int(np.percentile(dep, 99.5)); msk = dep <= mxd
     spec = np.bincount(dep[msk], weights=(wl * wl.sum())[msk], minlength=mxd + 1)
     spec = np.convolve(spec, np.ones(3) / 3.0, mode='same')
@@ -65,15 +46,6 @@ if ONEX <= 0:
     if not cands:
         sys.stderr.write('[eliminate] no depth mode found, falling back to a free grid\n')
         cands = list(range(2, cap + 1))
-    # A local maximum is not enough. On XinJiang DaYe the spectrum has one peak (18-23) over a
-    # flat low-depth shelf and NO 2x peak, so noise bumps in the shelf (7, 11) become candidates
-    # and the ladder at 7 wins: it calls the real peak 3x and uses rungs 1-2 to absorb the shelf.
-    # Every single-copy unitig is then 3-copy. A real 1x component with mean theta has its own
-    # sampling spread sd = sqrt(od*theta), so require theta to still be a peak at that
-    # resolution: after smoothing the raw spectrum with a Gaussian of that sd, the maximum over
-    # theta +/- sd must lie strictly inside the window, not on its edge (a shelf rising toward
-    # some other peak). No new constant: the width comes from the model being tested.
-    # XJD 7 -> 20; potato stays 23; AlBVR2 stays 37.
     raw = np.bincount(dep[msk], weights=(wl * wl.sum())[msk], minlength=mxd + 1)
     pairs = []
     for t in cands:

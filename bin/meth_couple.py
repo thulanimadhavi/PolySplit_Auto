@@ -1,24 +1,4 @@
 #!/usr/bin/env python3
-"""Methylation coupling P: a third force on co-located piece pairs, from per-read 5mC.
-
-Only runs if meth_probe.py's permutation gate PASSED on this dataset; on a dataset where 5mC is
-null (potato) nothing is built and nothing changes. Measured on sainfoin against a phased
-reference: AUC 0.726 over all labelled co-locus pairs, and 0.815 on the pairs where the Hi-C pull
-W has the WRONG sign, so it carries information W lacks rather than duplicating it.
-
-  P_ij = (median distance - d_ij) * n_ij / median(n),  for scored co-locus pairs only
-         d_ij  mean |5mC difference| over the backbone sites both pieces cover
-         n_ij  how many sites they share, so a confident pair counts more
-
-Positive P means "closer 5mC pattern than a typical pair" = same haplotype, the same sign
-convention as W. The weight nu is set by a balance rule as lambda is: nu * sum|P| = sum|W|,
-scaled by COVERAGE, because P speaks about ~3% of the pairs R acts on and must not be given the
-same total say as a force that speaks about all of them.
-
-Applied only where the gate measured signal: both pieces carry a sequence label, and W is not
-zero. 5mC was BELOW chance on unlabelled fragments (0.307) and where W is silent (0.452), so
-those strata are excluded rather than trusted.
-usage (LF_WORK set): meth_couple.py --out Mloc [--pairs FILE]"""
 import os, re, sys, pickle, argparse
 import numpy as np
 from collections import defaultdict
@@ -34,17 +14,17 @@ a = ap.parse_args()
 D = os.path.join(os.environ['LF_WORK'], '')
 csre = re.compile(r'([:\*\+\-~])([0-9]+|[A-Za-z]+)')
 
-pile = {}
-for ln in open(D + 'seg_pile.tsv'):
+bin = {}
+for ln in open(D + 'seg_bin.tsv'):
     f = ln.rstrip('\n').split('\t')
-    if len(f) >= 3: pile[f[0]] = int(f[2])
+    if len(f) >= 3: bin[f[0]] = int(f[2])
 
 PAIRS = a.pairs or (D + 'meth_pairs.tsv')
 if not os.path.exists(PAIRS):
     bestaln = {}
     for ln in open(D + 'rutg_bb.paf'):
         f = ln.rstrip('\n').split('\t')
-        if len(f) < 12 or f[0] not in pile: continue
+        if len(f) < 12 or f[0] not in bin: continue
         bl = int(f[10])
         if f[0] in bestaln and bestaln[f[0]][0] >= bl: continue
         bestaln[f[0]] = (bl, f)
@@ -121,7 +101,7 @@ W = np.load(D + a.out + '_W.npy')
 P = np.zeros((N, N), dtype=np.float32)
 used = skipped_nolabel = skipped_w0 = 0
 for x, y, d, n in rec:
-    if x not in pile or y not in pile: skipped_nolabel += 1; continue
+    if x not in bin or y not in bin: skipped_nolabel += 1; continue
     px, py = pidx.get(utg_piece.get(x)), pidx.get(utg_piece.get(y))
     if px is None or py is None or px == py: continue
     if W[px, py] == 0: skipped_w0 += 1; continue

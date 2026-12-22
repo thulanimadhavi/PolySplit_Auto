@@ -17,13 +17,11 @@ for b, g in grp.items(): span[g] += blen.get(b, 0)
 T = sum(span.values())
 big = sorted(g for g, v in span.items() if v >= 0.01 * T); gi = {g: i for i, g in enumerate(big)}
 
-# position and weight of each unitig on its best contig
 cen = {}; wt = {}
 for u, b in ubb.items():
     r = [(s, e, m) for bb, s, e, m in rows[u] if bb == b]
     w = sum(x[2] for x in r); wt[u] = w; cen[u] = sum((s + e) / 2 * m for s, e, m in r) / max(w, 1)
 
-# Hi-C contact of each unitig with each chromosome group, own contig excluded
 A = collections.defaultdict(lambda: np.zeros(len(big))); tg = np.zeros(len(big))
 for ln in open(D + 'hic_utg_pairs.tsv'):
     u, v, c = ln.rstrip('\n').split('\t'); c = float(c)
@@ -63,7 +61,6 @@ def split(us, home):
     if bc is None: return []
     if bc[0] < SCORE: return [('no', bc[0])]
     sc, left, hl, hr = bc; g = hl if left else hr
-    # place the cut at the change point of contact with the foreign group
     E = [excess(A[u] / tg) for u in us]
     f = np.array([(e[g] + EPS) / (e[g] + e[home] + 2 * EPS) for e in E])
     ww = np.array([wt[u] if A[u].sum() > 0 else 0.0 for u in us])
@@ -87,7 +84,6 @@ with open(D + 'breaks.tsv', 'a') as rep:
         us.sort(key=lambda u: cen[u])
         res = split(us, home)
         cs = sorted(r[1:] for r in res if r[0] == 'cut')
-        # drop a cut whose two sides ended up with the same group
         lab = [cs[0][2]] + [c[3] for c in cs] if cs else []
         cs = [c for k, c in enumerate(cs) if lab[k] != lab[k + 1]]
         for x, sc, hl, hr, wl, wr in cs:

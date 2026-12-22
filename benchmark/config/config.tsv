@@ -1,0 +1,6 @@
+ds	ploidy	nchr	paf	assign	ref	hifi	nt_expect	allread_expect
+sainfoin	4	7	BENCH_ROOT/sainfoin_4x/work/reads_vs_truth4hap.paf	BENCH_ROOT/final_benchmark/sainfoin/work_pipeline/read_bin_shared.tsv	ref/sainfoin.chr.fa	BENCH_ROOT/sainfoin_4x/raw/hifi/SRR35106268_hifi.fastq.gz	5999407	95.7
+hypericum	4	8	BENCH_ROOT/hypericum_4x/work/reads_vs_truth4hap_fixed.paf	BENCH_ROOT/final_benchmark/hypericum/work_pipeline/read_bin_shared.tsv	BENCH_ROOT/hypericum_4x/ref/fa/truth4hap_fixed.fa	BENCH_ROOT/hypericum_4x/work/hifi.fq.gz	3306775	65.6
+xjd	4	8	BENCH_ROOT/msativa_4x_gt/truth/reads_hifi_vs_xjd_4hap.paf	BENCH_ROOT/final_benchmark/xjd/work_pipeline/read_bin_shared.tsv	ref/xjd.chr.fa	BENCH_ROOT/msativa_4x_gt/SRR11285798_subreads.fastq.gz	4503949	80.9
+banana	3	11	BENCH_ROOT/banana_3x/work/reads_vs_truth3hap.paf	BENCH_ROOT/final_benchmark/banana/work_pipeline/read_bin_shared.tsv	ref/banana.chr.fa	BENCH_ROOT/banana_3x/raw/hifi/SRR24235289_hifi.fastq.gz	5568992	92.3
+potato	4	12	BENCH_ROOT/Assembly/Assembly/Potato/phasing/reads_hifi_vs_dev1_4hap.paf	BENCH_ROOT/final_benchmark/potato/work_pipeline/read_bin_shared.tsv	ref/potato.chr.fa	BENCH_ROOT/phap_desiree/run/desiree.hifi.fastq.gz	2242004	72.6

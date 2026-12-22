@@ -11,8 +11,6 @@ a = ap.parse_args()
 CG = pickle.load(open(a.chromgrp, 'rb'))
 grp, blen = CG['grp'], CG['blen']
 
-# the backbone carries >1 copy of the genome, so most Louvain communities are tiny;
-# the real chromosomes are the nchr largest by span
 span = collections.Counter()
 for c, g in grp.items():
     span[g] += blen.get(c, 0)
@@ -31,7 +29,6 @@ hits = collections.defaultdict(collections.Counter)
 for line in open(a.paf):
     f = line.rstrip('\n').split('\t')
     if len(f) < 10: continue
-    # a broken contig is keyed <contig>#<start>; pick the part the hit falls in
     mid = (int(f[7]) + int(f[8])) / 2
     part = max((o for o in parts.get(f[5], [0]) if o <= mid), default=0)
     g = grp.get(f[5] + '#%d' % part if part else f[5])
