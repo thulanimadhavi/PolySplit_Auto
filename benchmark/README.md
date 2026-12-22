@@ -25,18 +25,18 @@ of the pre-assembly, and `config/config.tsv` lists the truth alignments. The fol
 | Pre-assembly of every genome | `collapse_all.sh`, `run_readstats.sh` |
 | PolySplit-Auto runs, Table 2 | `stratify/v7hyb_all.sh`, `stratify/hyb_run.sh`, `stratify/v7hyb_quick.sh`, `stratify/hyb_relabel.py` |
 | Truth labels, Table S1 | `stratify/truth_pass.sh`, `stratify/truth_mq.sh` |
-| Read accuracy, precision, recall and F1, Tables 2 and S4 | `stratify/metrics.py`, `baselines/grade_readgroup.py` |
-| Baselines, Tables 2 and S2 | `baselines/cphasing_run.sh`, `baselines/run_haphic.sh`, `baselines/grade_haphic.sh`, `baselines/run_gphase.sh`, `baselines/phap_run.sh`, `baselines/grade_phap.sh`, `baselines/allhic_run.sh`, `baselines/allhic_prune_partition.sh` |
+| Read accuracy, precision, recall and F1, Tables 2 and S5 | `stratify/metrics.py`, `baselines/grade_readgroup.py` |
+| Baselines, Tables 2 and S3 | `baselines/cphasing_run.sh`, `baselines/run_haphic.sh`, `baselines/grade_haphic.sh`, `baselines/run_gphase.sh`, `baselines/phap_run.sh`, `baselines/grade_phap.sh`, `baselines/allhic_run.sh`, `baselines/allhic_prune_partition.sh` |
 | Ablation and the Hi-C control | `stratify/v7hyb_abl.sh`, `stratify/v7hyb_nohic.sh`, `stratify/randomize_hic.py` |
-| Annealer search effort, Table S3 | `stratify/v7sweep_anneal.sh`, `stratify/v7sweep_common.sh` |
-| Run time, Table S5 | `stratify/method_runtime.sh`, `stratify/runtime_table.sh` |
-| Number of solutions, Table S6 | `stratify/v7sweep_seeds.sh`, `stratify/sweep_table.py`, `stratify/v7hyb_spread.sh`, `stratify/v7hyb_pergroup.sh`, `stratify/pergroup_select.py` |
-| Unitig accuracy and switch error, Table S7 | `stratify/run_utg_acc.sh`, `stratify/utg_accuracy.py`, `stratify/switch_error.py` |
-| Recovered chromosome-haplotypes, Table S8 | `stratify/homologs_all.sh`, `stratify/homologs_recovered.py`, `stratify/bijection.sh` |
-| Assemblies, Tables S9 and S12 | `asm_v7hyb/asm_chain.sh`, `asm_v7hyb/lane.sh`, `asm_v7hyb/qv_piles.sh`, `assemble_piles/` |
-| Accuracy against haplotype identity, Table S10, Figure 2, Figure S1 | `stratify/hapid.sh`, `stratify/hapid_windows.py`, `stratify/stratify_run.sh`, `stratify/stratify_join.py`, `stratify/stratify_cross.py`, `stratify/per_chrom_table.py`, `figures/` |
-| 5-methylcytosine test, Table S13 | `stratify/meth_shuffle_ctl.py`, `albvr2/meth_ablation/` |
-| Weights of the energy, Table S14 | `stratify/v7hyb_lambda.sh`, `stratify/v7hyb_lambda_all.sh`, `stratify/zero_w.py` |
+| Annealer search effort, Table S2 | `stratify/v7sweep_anneal.sh`, `stratify/v7sweep_common.sh` |
+| Run time, Table S6 | `stratify/method_runtime.sh`, `stratify/runtime_table.sh` |
+| Number of solutions, Table S4 | `stratify/v7sweep_seeds.sh`, `stratify/sweep_table.py`, `stratify/v7hyb_spread.sh`, `stratify/v7hyb_pergroup.sh`, `stratify/pergroup_select.py` |
+| Unitig accuracy and switch error, Table S8 | `stratify/run_utg_acc.sh`, `stratify/utg_accuracy.py`, `stratify/switch_error.py` |
+| Recovered chromosome-haplotypes, Table S9 | `stratify/homologs_all.sh`, `stratify/homologs_recovered.py`, `stratify/bijection.sh` |
+| Assemblies, Tables S10 and S13 | `asm_v7hyb/asm_chain.sh`, `asm_v7hyb/lane.sh`, `asm_v7hyb/qv_piles.sh`, `assemble_piles/` |
+| Accuracy against haplotype identity, Table S11, Figure 2, Figure S1 | `stratify/hapid.sh`, `stratify/hapid_windows.py`, `stratify/stratify_run.sh`, `stratify/stratify_join.py`, `stratify/stratify_cross.py`, `stratify/per_chrom_table.py`, `figures/` |
+| 5-methylcytosine test, Table S14 | `stratify/meth_shuffle_ctl.py`, `albvr2/meth_ablation/` |
+| Weights of the energy, Table S7 | `stratify/v7hyb_lambda.sh`, `stratify/v7hyb_lambda_all.sh`, `stratify/zero_w.py` |
 | Intervals and primary placements, Section S1.3 | `stratify/intervals_components.py`, `stratify/group_purity_rshare.py`, `stratify/v7hyb_prim.sh`, `stratify/prim_prep.py` |
 | Constants, Section S1.10 | `stratify/mapq_run.sh`, `stratify/untuned_run.sh`, `stratify/v7hyb_logo.sh`, `stratify/logo_pick.py`, `stratify/logo_sig.py` |
 | Unplaced reads and errors per haplotype, Section S2 | `stratify/unplaced_where.py`, `stratify/unplaced_why.py`, `stratify/unlabelled_why.py`, `stratify/hap_errors.py` |
