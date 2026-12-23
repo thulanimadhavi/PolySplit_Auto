@@ -38,6 +38,7 @@ of the pre-assembly, and `config/config.tsv` lists the truth alignments. The fol
 | 5-methylcytosine test, Table S14 | `stratify/meth_shuffle_ctl.py`, `albvr2/meth_ablation/` |
 | Weights of the energy, Table S7 | `stratify/v7hyb_lambda.sh`, `stratify/v7hyb_lambda_all.sh`, `stratify/zero_w.py` |
 | Intervals and primary placements, Section S1.3 | `stratify/intervals_components.py`, `stratify/group_purity_rshare.py`, `stratify/v7hyb_prim.sh`, `stratify/prim_prep.py` |
+| Balance within chromosome groups, Section S1.6 | `stratify/balance_groups.py` |
 | Constants, Section S1.10 | `stratify/mapq_run.sh`, `stratify/untuned_run.sh`, `stratify/v7hyb_logo.sh`, `stratify/logo_pick.py`, `stratify/logo_sig.py` |
 | Unplaced reads and errors per haplotype, Section S2 | `stratify/unplaced_where.py`, `stratify/unplaced_why.py`, `stratify/unlabelled_why.py`, `stratify/hap_errors.py` |
 | C-Phasing with collapsed rescue | `baselines/cphasing_rescue.sh`, `baselines/cphasing_rescue_split.py` |

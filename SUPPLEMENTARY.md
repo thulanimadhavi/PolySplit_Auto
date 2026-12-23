@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 41 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 22 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -133,6 +133,18 @@ Before the search, $`W`$ and $`R`$ are both divided by $`\sum_{ij}|W_{ij}|`$ ove
 | *H. maculatum* | 7 | 88.79 | 0.02 | 3.21 | 7.97 |
 
 Groups is the number of chromosome groups whose largest component has at least 150 paths. Largest component sums the largest component of each of these groups, and other components sums their remaining components of two or more paths. Other groups are the paths of every remaining chromosome group; on *H. maculatum* only seven chromosome groups have a component of 150 paths. A chromosome group has 1 to 7 components of two or more paths.
+
+*Balance within chromosome groups.* The weight $`\lambda`$ makes $`\sum|W|`$ and $`\lambda\sum R`$ equal over all pairs of paths, but the energy holds only the pairs within a chromosome group, and there the two are not equal. Their ratio, $`\lambda\sum R/\sum|W|`$ over the pairs of one group, is above 1 where the cannot-link evidence outweighs the Hi-C evidence:
+
+| Genome | Within chromosome groups (%) $`\sum\vert W\vert `$ | Within chromosome groups (%) $`\sum R`$ | $`\lambda\sum R/\sum\vert W\vert `$ all groups | $`\lambda\sum R/\sum\vert W\vert `$ lowest group | $`\lambda\sum R/\sum\vert W\vert `$ highest group |
+|:--|--:|--:|--:|--:|--:|
+| *O. viciifolia* | 65.2 | 77.8 | 1.19 | 0.99 | 1.63 |
+| *M. acuminata* | 60.7 | 88.9 | 1.46 | 0.88 | 3.01 |
+| *M. sativa* | 68.8 | 45.7 | 0.66 | 0.60 | 0.82 |
+| *S. tuberosum* | 57.5 | 67.5 | 1.18 | 0.74 | 7.79 |
+| *H. maculatum* | 57.3 | 75.4 | 1.32 | 0.56 | 2.42 |
+
+Within chromosome groups is the share of each genome-wide sum that lies between two paths of the same chromosome group. All groups is the ratio over every such pair, and lowest and highest are over the $`C`$ chromosome groups. The highest group of *S. tuberosum* holds 6.6% of the reads on paths and 0.3% of $`\sum|W|`$; its next highest group is at 1.89.
 
 The minimisation is simulated annealing (Kirkpatrick et al., 1983) with Metropolis acceptance (Metropolis et al., 1953), from random labels. Each of 60 steps proposes one random relabelling of every path, in random order. The energy spread of a path is the difference between its highest and lowest energy over the $`K`$ labels. The temperature falls geometrically from half the mean energy spread of the component's paths to a thousandth of that value. Each of 40 random restarts, or three for components of at most four paths, is followed by two local searches, alternated until neither improves. Iterated conditional modes (Besag, 1986) moves each path to its best label in turn. A block move in the style of Kernighan and Lin (1970) takes runs of 2, 4, 8 and more paths adjacent along a primary contig, overlapping by half, and whole contigs, and applies the best of the $`K!`$ relabellings to each run if it lowers the energy. The restart with the lowest energy is kept. Supplementary Table S2 varies the number of restarts and of temperature steps.
 
@@ -269,7 +281,7 @@ Read accuracy (%) with a truth label given to reads whose best alignment to the 
 
 _[pending]_ *The assemblies.* Assembling and scaffolding each bin recovers all 28, 33 and 32 chromosome-haplotypes of *O. viciifolia*, *M. acuminata* and *M. sativa*, 44 of 48 on *S. tuberosum* and 24 of 32 on *H. maculatum*, with every scaffolded base graded against the truth assembly (Supplementary Table S9). *H. maculatum* cannot reach a complete set, because its four bins yield 6, 5, 8 and 6 scaffold groups where 8 are expected, 25 groups for 32 chromosome-haplotypes. Of the assembled length, 97.9 to 100.0% is anchored into scaffolds, BUSCO completeness ranges from 78.7% on the weakest *H. maculatum* bin to 97.6% on the strongest *O. viciifolia* bin, and the consensus quality value ranges from 61.5 to 68.4 (Supplementary Table S10). HapHiC emits chromosome-haplotype clusters and no genome-wide bins, so to compare assemblies its clusters were combined into $`K`$ haplotype sets using the truth assembly, which PolySplit-Auto is never given. The mean BUSCO completeness of those sets is 63.1 to 92.8% across the five genomes, against 90.6 to 96.1% for the PolySplit-Auto bins, and is lower on every genome; their consensus quality is 62.5 to 70.8 (Supplementary Table S10c).
 
-_[pending]_ *The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.3 points on every setting finished so far: 92.8 to 93.1% over all eight settings on *M. acuminata*, and 99.2%, 81.8 to 82.1% and 74.6 to 74.9% over the four restart settings finished on *O. viciifolia*, *M. sativa* and *S. tuberosum* (Supplementary Table S2). [The remaining settings and *H. maculatum* are running; finalise this paragraph when they end.]
+_[pending]_ *The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.3 points on every genome: 99.1 to 99.2% on *O. viciifolia*, 92.8 to 93.1% on *M. acuminata*, 81.8 to 82.1% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 69.0 to 69.3% on *H. maculatum* (Supplementary Table S2). [Two settings on *S. tuberosum* are still running; confirm its range when they end.]
 
 *The two tuned constants chosen leave-one-genome-out.* The community size limit and the breaking score were chosen on the five benchmark genomes, so each genome was also graded with the two constants chosen without it. The full method was run at twelve settings, the community size limit at 0.25, 0.5, 1 and 2 times the average chromosome length and the breaking score at 1.5, 2.5 and 4, and for each genome the setting with the highest mean read accuracy on the other four was applied to it. That setting is a community size limit of 0.5 and a breaking score of 4 for every held-out genome; on *M. sativa* it ties with a limit of 0.25 at the same score, which is the one applied. Read accuracy on the held-out genome is 99.2% on *O. viciifolia*, 94.0% on *M. acuminata*, 81.9% on *M. sativa*, 74.8% on *S. tuberosum* and 69.2% on *H. maculatum*, against 99.2, 92.8, 82.0, 74.6 and 69.2% at the setting used in this paper, a limit of 0.5 and a score of 2.5. Over the twelve settings read accuracy spans 95.4 to 99.2% on *O. viciifolia*, 91.9 to 94.0% on *M. acuminata*, 81.7 to 82.0% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 66.3 to 69.3% on *H. maculatum*.
 
@@ -279,7 +291,7 @@ _[pending]_ *AlBVR2.* The pipeline returns four haplotype bins, each of which as
 
 ## Supplementary Section S3. Accuracy and haplotype similarity in detail
 
-_[pending]_ The main text summarises how read accuracy depends on how similar the haplotypes are. This section gives the comparison in full. Identity and alignability are defined in Supplementary Section S1.11, and the stratified numbers are from Supplementary Table S11 or Supplementary Figure S1.
+The main text summarises how read accuracy depends on how similar the haplotypes are. This section gives the comparison in full. Identity and alignability are defined in Supplementary Section S1.11, and the stratified numbers are from Supplementary Table S11 or Supplementary Figure S1.
 
 Read accuracy should be lowest where the haplotypes are hardest to tell apart, and the clearest test is within a single chromosome, whose own accuracy is then held fixed. On chromosome 5 of *H. maculatum*, which the method resolves at 80.5% accuracy, read accuracy falls from 89.8% in windows at 96 to 97% identity to the nearest other haplotype to 66.8% in windows above 99.5%. Chromosome 2, which the method does not resolve, at 53.0%, shows the reverse: 26.1 to 50.2% in the windows below 98% identity, which hold most of its reads, against 98.1 to 99.4% above it. The relationship is therefore also reported per chromosome (Supplementary Table S11b).
 
@@ -320,16 +332,16 @@ The first three rows are counts of reads and the last four are percentages of al
 
 | Restarts | Temperature steps | *O. viciifolia* | *M. acuminata* | *M. sativa* | *S. tuberosum* | *H. maculatum* |
 |--:|--:|--:|--:|--:|--:|--:|
-| 5 | 60 | 99.2 | 93.0 | 81.8 | 74.7 | _[pending] tbd_ |
-| 10 | 60 | 99.2 | 93.0 | 81.9 | 74.8 | _[pending] tbd_ |
-| 20 | 60 | 99.2 | 93.0 | 82.1 | 74.9 | _[pending] tbd_ |
-| 40$`^{\ast}`$ | 60 | 99.2 | 92.8 | 82.0 | 74.6 | _[pending] tbd_ |
-| 80 | 60 | _[pending] tbd_ | 93.0 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
-| 40 | 15 | _[pending] tbd_ | 93.0 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
-| 40 | 30 | _[pending] tbd_ | 93.1 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
-| 40 | 120 | _[pending] tbd_ | 93.0 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
+| 5 | 60 | 99.2 | 93.0 | 81.8 | 74.7 | 69.0 |
+| 10 | 60 | 99.2 | 93.0 | 81.9 | 74.8 | 69.2 |
+| 20 | 60 | 99.2 | 93.0 | 82.1 | 74.9 | 69.2 |
+| 40$`^{\ast}`$ | 60 | 99.2 | 92.8 | 82.0 | 74.6 | 69.2 |
+| 80 | 60 | 99.1 | 93.0 | 82.0 | 74.9 | 69.2 |
+| 40 | 15 | 99.2 | 93.0 | 81.9 | 74.6 | 69.1 |
+| 40 | 30 | 99.2 | 93.1 | 81.9 | _[pending] tbd_ | 69.3 |
+| 40 | 120 | 99.2 | 93.0 | 81.9 | _[pending] tbd_ | 69.2 |
 
-Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperatures in the geometric schedule (Supplementary Section S1.6). Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $`\ast`$ is the setting used for every other result in this paper. _[pending] [Cells marked tbd are still running; M. acuminata is complete.]_
+Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperatures in the geometric schedule (Supplementary Section S1.6). Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $`\ast`$ is the setting used for every other result in this paper. _[pending] [The two cells marked tbd are still running.]_
 
 <a id="table-s3"></a>
 
