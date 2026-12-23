@@ -118,7 +118,7 @@ the paper.
 | `LF_GRPFR` | 0.5 | community size limit, as a share of the average chromosome length |
 | `LF_GRPATTACH` | 1 | attach each remaining contig to the chromosome group it contacts most |
 | `LF_BREAK` | 1 | break misjoined primary contigs |
-| `LF_BREAK_SCORE` | 2.5 | breaking score |
+| `LF_BREAK_SCORE` | 2.5 | breaking threshold |
 | `LF_BREAK_MINLEN` | 10e6 | matching bases needed on each side of a cut |
 | `LF_ALIGN` | 1 | align labels between chromosome groups |
 | `LF_LOWNB` | 2 | majority vote over graph neighbours for low-depth unitigs |
@@ -130,8 +130,8 @@ labels.
 
 When a haplotype-resolved assembly exists, align the reads to it and give the PAF as
 `TRUTH_PAF`. Its sequences must be named `<chromosome>_<haplotype>`, for example `chr1_3`.
-`run.sh` then writes `eval_shared.txt`: the share of reads placed, the K-way accuracy
-among them and the read accuracy over all truth-labelled reads (printed as `ALL-READ`). `bin/confusion_matrix.py`
+`run.sh` then writes `eval_shared.txt`: the share of reads placed, the placed-read accuracy
+(the accuracy among them) and the read accuracy over all truth-labelled reads (printed as `ALL-READ`). `bin/confusion_matrix.py`
 gives precision, recall and F1 per haplotype.
 
 ## Results in the paper
