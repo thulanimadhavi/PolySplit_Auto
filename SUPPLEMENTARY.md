@@ -31,7 +31,7 @@ Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 - [Table S7. The two weights of the energy: read accuracy with $`\lambda`$ halved, doubled and set to zero, and with the must-link weights removed.](#table-s7)
 - [Table S8. Unitig accuracy and switch error, per chromosome and per haplotype.](#table-s8)
 - [Table S9. Recovered chromosome-haplotypes, per output cluster and per scaffold group.](#table-s9)
-- [Table S10. Assembly statistics per haplotype bin, and seeded against de novo scaffolding.](#table-s10)
+- [Table S10. Assembly statistics per haplotype bin, seeded against de novo scaffolding, and HapHiC clusters combined into haplotype sets.](#table-s10)
 - [Table S11. Read accuracy stratified by haplotype identity and by alignability, for each genome and chromosome, and the alignment between haplotypes.](#table-s11)
 - [Table S12. The reference-free application: AlBVR2 input and pipeline output.](#table-s12)
 - [Table S13. AlBVR2 assembly statistics per haplotype bin, and seeded against de novo scaffolding.](#table-s13)
@@ -659,8 +659,6 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | Chromosome | Unitigs | Graded (Mb) | Accuracy (%) |
 |--:|--:|--:|--:|
 | 1 | 164 | 125.4 | 97.6 |
-| 10 | 314 | 107.3 | 79.2 |
-| 11 | 583 | 99.5 | 77.6 |
 | 2 | 550 | 112.0 | 86.0 |
 | 3 | 163 | 129.4 | 94.0 |
 | 4 | 207 | 146.0 | 97.1 |
@@ -669,6 +667,8 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | 7 | 230 | 138.4 | 81.1 |
 | 8 | 209 | 168.7 | 94.3 |
 | 9 | 506 | 153.9 | 80.9 |
+| 10 | 314 | 107.3 | 79.2 |
+| 11 | 583 | 99.5 | 77.6 |
 
 **M. sativa**
 
@@ -756,12 +756,6 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | 1 | 1 | 162,627 | 40.7 | 394 | 0.24 | 9.69 |
 | 1 | 2 | 158,763 | 39.8 | 250 | 0.16 | 6.28 |
 | 1 | 3 | 180,075 | 45.1 | 234 | 0.13 | 5.18 |
-| 10 | 1 | 139,142 | 35.7 | 2,574 | 1.85 | 72.03 |
-| 10 | 2 | 147,332 | 38.2 | 239 | 0.16 | 6.25 |
-| 10 | 3 | 127,830 | 33.8 | 132 | 0.10 | 3.91 |
-| 11 | 1 | 109,082 | 33.8 | 3,367 | 3.09 | 99.68 |
-| 11 | 2 | 107,661 | 33.8 | 1,189 | 1.10 | 35.19 |
-| 11 | 3 | 130,483 | 32.9 | 386 | 0.30 | 11.74 |
 | 2 | 1 | 121,674 | 33.5 | 674 | 0.55 | 20.11 |
 | 2 | 2 | 128,704 | 35.1 | 871 | 0.68 | 24.83 |
 | 2 | 3 | 149,408 | 36.3 | 268 | 0.18 | 7.39 |
@@ -786,6 +780,12 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | 9 | 1 | 188,717 | 49.8 | 812 | 0.43 | 16.32 |
 | 9 | 2 | 191,209 | 50.3 | 1,115 | 0.58 | 22.17 |
 | 9 | 3 | 194,673 | 49.1 | 237 | 0.12 | 4.83 |
+| 10 | 1 | 139,142 | 35.7 | 2,574 | 1.85 | 72.03 |
+| 10 | 2 | 147,332 | 38.2 | 239 | 0.16 | 6.25 |
+| 10 | 3 | 127,830 | 33.8 | 132 | 0.10 | 3.91 |
+| 11 | 1 | 109,082 | 33.8 | 3,367 | 3.09 | 99.68 |
+| 11 | 2 | 107,661 | 33.8 | 1,189 | 1.10 | 35.19 |
+| 11 | 3 | 130,483 | 32.9 | 386 | 0.30 | 11.74 |
 | All |  | 5,567,217 | 1,423.7 | 20,373 | 0.366 | 14.31 |
 
 **M. sativa**
@@ -1193,11 +1193,11 @@ In panel a, labelled is the share of unitig graph length that received a haploty
 | Majority rule, threshold 10% | 9 | 26 | 0 | _[pending] tbd_ | 13 | _[pending] tbd_ |
 | Slots | 28 | 33 | 32 | 48 | 32 | 173 |
 
-Slots is $`CK`$, the number of distinct chromosome-haplotypes a perfect separation would claim exactly once. Clusters with graded reads counts the output clusters holding at least one truth-labelled read, which for ALLHiC is fewer than the number of clusters it emits, given in Supplementary Table S5. An output cluster claims a chromosome-haplotype when that haplotype holds the largest share of the cluster's reads on that chromosome, among clusters holding at least the stated share of the chromosome; Claims is the number of (cluster, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Twice (Slot claimed twice in panels b and c) the number claimed by two or more clusters or, in panels b and c, scaffold groups. The main text reports the 10% column. In panels b and c the unit is a scaffold group of a final assembly rather than a cluster of reads: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 slots. In panel d, under the majority rule a cluster claims a chromosome-haplotype only when that haplotype also holds more than half of the cluster's reads on that chromosome, and the control is the run of Table 3 of the main text in which the Hi-C contact table is replaced by random ligation.
+Slots is $`CK`$, the number of distinct chromosome-haplotypes a perfect separation would claim exactly once. Clusters with graded reads counts the output clusters holding at least one truth-labelled read, which for ALLHiC can be fewer than the number of clusters it emits, given in Supplementary Table S5. An output cluster claims a chromosome-haplotype when that haplotype holds the largest share of the cluster's reads on that chromosome, among clusters holding at least the stated share of the chromosome; Claims is the number of (cluster, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Twice (Slot claimed twice in panels b and c) the number claimed by two or more clusters or, in panels b and c, scaffold groups. The main text reports the Recovered column at the 10% threshold. In panels b and c the unit is a scaffold group of a final assembly rather than a cluster of reads: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 slots. In panel d, under the majority rule a cluster claims a chromosome-haplotype only when that haplotype also holds more than half of the cluster's reads on that chromosome, and the control is the run of Table 3 of the main text in which the Hi-C contact table is replaced by random ligation.
 
 <a id="table-s10"></a>
 
-### Supplementary Table S10. Assembly statistics per haplotype bin, and seeded against de novo scaffolding.
+### Supplementary Table S10. Assembly statistics per haplotype bin, seeded against de novo scaffolding, and HapHiC clusters combined into haplotype sets.
 
 **(a) Per haplotype bin**
 
@@ -1286,7 +1286,7 @@ Slots is $`CK`$, the number of distinct chromosome-haplotypes a perfect separati
 | 3 | 8 | 8 | 225.5 | 30.64 | 68.11 | 6.17 | 74.3 | 68.39 |
 | 4 | 9 | 7 | 239.3 | 31.55 | 69.99 | 7.50 | 77.5 | 69.38 |
 
-Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment, and differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. Panel c is given for comparison with panel a. HapHiC emits $`CK`$ clusters and does not say which clusters on different chromosomes belong to the same haplotype, so each cluster was labelled with the truth haplotype of the majority of its reads and the clusters of each chromosome were matched to the $`K`$ haplotypes; set $`j`$ is the scaffolds of the clusters matched to haplotype $`j`$. This uses the truth assembly, which PolySplit-Auto is never given. Groups is the number of HapHiC clusters in the set and Chromosomes the number of distinct chromosomes they cover; a set with more clusters than chromosomes holds two clusters of one chromosome. The sets contain only the sequence HapHiC placed into clusters, and 449, 432, 1,194, 1,419 and 545 Mb of its input, in the genome order of the table, are in no cluster. BUSCO and QV are computed as in panel a. Sources: the scaffold statistics of the seeded and the de novo scaffolding runs, the compleasm log and the Merqury quality value of each bin, and the assembly quality table of the HapHiC baseline.
+Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Scaffolds is the number of sequences in the scaffolded assembly, the scaffold groups and the contigs left unanchored. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment, and differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition; the de novo arm is HapHiC at its default settings, asked for $`C`$ groups. Panel c is given for comparison with panel a. HapHiC emits $`CK`$ clusters and does not say which clusters on different chromosomes belong to the same haplotype, so each cluster was labelled with the truth haplotype of the majority of its reads and the clusters of each chromosome were matched to the $`K`$ haplotypes; set $`j`$ is the scaffolds of the clusters matched to haplotype $`j`$. This uses the truth assembly, which PolySplit-Auto is never given. Groups is the number of HapHiC clusters in the set and Chromosomes the number of distinct chromosomes they cover; a set with more clusters than chromosomes holds two clusters of one chromosome. The sets contain only the sequence HapHiC placed into clusters, and 449, 432, 1,194, 1,419 and 545 Mb of its input, in the genome order of the table, are in no cluster. BUSCO and QV are computed as in panel a.
 
 <a id="table-s11"></a>
 
@@ -1618,7 +1618,7 @@ Graded reads are the truth-labelled reads. Each long read is placed in the 100 k
 | Yield (Gb) | 134.8 |
 | Read N50 (kb) | 15.1 |
 | Hi-C alignments retained | 534,249,865 |
-| Single-haplotype read depth | 36 |
+| Haploid read depth $`d`$ | 36 |
 | Primary contigs (Mb) | 1,325.8 |
 | Primary contigs (count) | 4,640 |
 | Unitig graph (Mb) | 3,914.3 |
@@ -1640,7 +1640,7 @@ Graded reads are the truth-labelled reads. Each long read is placed in the 100 k
 | Collapsed unitigs placed | 864 |
 | Reads added by placing them | 716,209 |
 
-AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $`K`$, ploidy; $`C`$, chromosome number; N50, length-weighted median read length. Single-haplotype read depth is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $`\lambda`$ is the weight of the cannot-link evidence. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
+AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $`K`$, ploidy; $`C`$, chromosome number; N50, length-weighted median read length. Haploid read depth $`d`$ is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $`\lambda`$ is the weight of the cannot-link evidence. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 <a id="table-s13"></a>
 
@@ -1664,7 +1664,7 @@ AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye
 | 3 | 8 | 67.0 | 8 | 99.5 |
 | 4 | 8 | 75.7 | 8 | 99.5 |
 
-Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the best result of a sweep over inflation 3.0 to 20.0 in steps of 0.5. Sources: the scaffold statistics of the seeded and the de novo scaffolding runs, and the compleasm log and the Merqury quality value of each bin. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
+Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Scaffolds is the number of sequences in the scaffolded assembly, the scaffold groups and the contigs left unanchored. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the best result of a sweep over inflation 3.0 to 20.0 in steps of 0.5. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 <a id="table-s14"></a>
 
@@ -1751,7 +1751,7 @@ Read accuracy (%) of the truth-labelled reads in each identity stratum, where a 
 
 **Supplementary Figure S2. Hi-C contact maps of the four AlBVR2 haplotype bins.**
 
-Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. Axes are position along the eight scaffold groups in Mb, grey lines mark the boundaries between groups, and colour is the Knight-Ruiz (KR) normalised contact count in 1 Mb bins, on the scale of that panel's own colour bar. Source: the contact maps drawn by HapHiC for the seeded scaffolds of each bin. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
+Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. Axes are position along the eight scaffold groups in Mb, grey lines mark the boundaries between groups, and colour is the Knight-Ruiz (KR) normalised contact count in 1 Mb bins, on the scale of that panel's own colour bar. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 ## References
 
