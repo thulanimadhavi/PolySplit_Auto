@@ -76,7 +76,7 @@ print("=== %s  window %d kb  ploidy %d  chance %.1f%%" % (a.label, W//1000, a.pl
 print("graded reads %s; outside every window %s; window with nothing aligned %s"
       % ("{:,}".format(tot), "{:,}".format(nowin), "{:,}".format(noid)))
 print()
-print("accuracy (%) by identity to the nearest other homolog, WITHIN alignability band")
+print("accuracy (%) by identity to the best-covering other haplotype, WITHIN alignability band")
 print("reads in thousands under each accuracy; a band is the share of other homologs that align")
 hdr = "  %-11s" % "alignability" + "".join("%12s" % idlab(i) for i in range(len(ID_EDGES)-1)) + "%11s" % "band"
 print(hdr)

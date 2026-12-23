@@ -28,7 +28,7 @@ for ds, name, col, mk, ls in GEN:
     print(name, y)
 ax.set_xticks(range(7)); ax.set_xticklabels(BINS, rotation=35, ha='right', fontsize=6.5)
 ax.set_ylim(20, 100); ax.set_xlim(-0.3, 6.3)
-ax.set_xlabel('Identity to the nearest other haplotype (%)', labelpad=2)
+ax.set_xlabel('Identity to the best-covering other haplotype (%)', labelpad=2)
 ax.set_ylabel('Read accuracy (%)')
 ax.grid(axis='y', color='#e4e4e4', lw=0.4); ax.set_axisbelow(True)
 for s in ('top', 'right'): ax.spines[s].set_visible(False)

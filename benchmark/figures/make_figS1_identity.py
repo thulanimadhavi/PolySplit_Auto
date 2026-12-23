@@ -24,7 +24,7 @@ ax.text(len(strata) - 1, 27, 'random assignment', ha='right', va='bottom', fonts
 ax.set_xticks(list(x))
 ax.set_xticklabels(labels, fontsize=7)
 ax.set_ylim(0, 100)
-ax.set_xlabel('Identity to the nearest other haplotype (%)', fontsize=8)
+ax.set_xlabel('Identity to the best-covering other haplotype (%)', fontsize=8)
 ax.set_ylabel('Read accuracy (%)', fontsize=8)
 ax.tick_params(axis='y', labelsize=7)
 for s in ('top', 'right'):

@@ -71,7 +71,7 @@ elif nowin:
     print(f"note: {nowin:,} reads ({100*nowin/tot:.1f}%) fell outside every window")
 
 print()
-print("accuracy by identity to the NEAREST other homolog, on the read's own haplotype")
+print("accuracy by identity to the best-covering other haplotype, on the read's own haplotype")
 print(f"  {'stratum':>16} {'reads':>13} {'%reads':>8} {'accuracy':>10}")
 lab = lambda i: ("<95%" if i == 0 else
                  f"{ID_EDGES[i]*100:.1f}-{min(ID_EDGES[i+1],1.0)*100:.1f}%")
