@@ -26,13 +26,13 @@ Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 - [Table S2. Annealer search effort: restarts and temperature steps against read accuracy.](#table-s2)
 - [Table S3. Configuration of the five published baselines.](#table-s3)
 - [Table S4. Number of annealing solutions: the full grid and the solution the selector picks.](#table-s4)
-- [Table S5. Reads placed, $`K`$-way accuracy and per-haplotype precision, recall and F1 for every method.](#table-s5)
+- [Table S5. Reads placed, $`K`$-way accuracy, per-haplotype precision, recall and F1, and read accuracy with unplaced reads scored at chance, for every method.](#table-s5)
 - [Table S6. Runtime per method, and PolySplit-Auto per step.](#table-s6)
 - [Table S7. The two weights of the energy: read accuracy with $`\lambda`$ halved, doubled and set to zero, and with the must-link weights removed.](#table-s7)
 - [Table S8. Unitig accuracy and switch error, per chromosome and per haplotype.](#table-s8)
 - [Table S9. Recovered chromosome-haplotypes, per output cluster and per scaffold group.](#table-s9)
 - [Table S10. Assembly statistics per haplotype bin, and seeded against de novo scaffolding.](#table-s10)
-- [Table S11. Read accuracy stratified by haplotype identity and by alignability, for each genome and chromosome.](#table-s11)
+- [Table S11. Read accuracy stratified by haplotype identity and by alignability, for each genome and chromosome, and the alignment between haplotypes.](#table-s11)
 - [Table S12. The reference-free application: AlBVR2 input and pipeline output.](#table-s12)
 - [Table S13. AlBVR2 assembly statistics per haplotype bin, and seeded against de novo scaffolding.](#table-s13)
 - [Table S14. 5-methylcytosine (5mC) as a third kind of evidence, tested on *O. viciifolia*, *H. maculatum* and AlBVR2.](#table-s14)
@@ -110,13 +110,13 @@ Graded by the truth chromosome of the reads on each group's unitigs, the $`C`$ g
 
 ### S1.5 Contig breaking
 
-The unitigs whose best placement is on a primary contig are ordered along it, and every boundary between consecutive unitigs that leaves at least 10 Mb of matching bases on each side is a candidate. A candidate splits the contig into two sides, $`X`$ and $`Y`$. Let $`p_X(g)`$ be the share of $`X`$'s contact with other contigs that goes to chromosome group $`g`$, after each group's contact is divided by that group's total contact, and let $`e_X(g) = \max\bigl(p_X(g) - \mathrm{median}_{h}\,p_X(h),\,0\bigr)`$ be its excess. Let $`g^{*}`$ and $`g'`$ be the groups with the largest and second largest excess for $`X`$. If $`g^{*}`$ is not the contig's own group, $`X`$ is foreign and its score is
+The unitigs whose best placement is on a primary contig are ordered along it, and every boundary between consecutive unitigs that leaves at least 10 Mb of matching bases on each side is a candidate. A candidate splits the contig into two sides, $`X`$ and $`Y`$. Let $`p_X(g)`$ be the share of $`X`$'s contact with other contigs that goes to chromosome group $`g`$, after each group's contact is divided by that group's total contact, and let $`e_X(g) = \max\bigl(p_X(g) - \mathrm{median}_{h}\,p_X(h),\,0\bigr)`$ be its excess. Let $`g^{\ast}`$ and $`g'`$ be the groups with the largest and second largest excess for $`X`$. If $`g^{\ast}`$ is not the contig's own group, $`X`$ is foreign and its score is
 
 ```math
-\min\left(\frac{e_X(g^{*})+\epsilon}{e_X(g')+\epsilon},\; \frac{e_X(g^{*})+\epsilon}{e_Y(g^{*})+\epsilon}\right), \tag{S1}
+\min\left(\frac{e_X(g^{\ast})+\epsilon}{e_X(g')+\epsilon},\; \frac{e_X(g^{\ast})+\epsilon}{e_Y(g^{\ast})+\epsilon}\right), \tag{S1}
 ```
 
-where $`\epsilon = 0.02`$. A high score means that $`X`$ favours one foreign group over every other group and that $`Y`$ does not favour it too. A contig is cut when its highest score, over all candidates and both sides, reaches the breaking score of 2.5. The cut goes at the candidate that maximises a two-sample statistic comparing the two sides' preference for $`g^{*}`$ over the contig's own group. For each unitig with contact, let $`f = (e(g^{*})+\epsilon)/(e(g^{*})+e(g_0)+2\epsilon)`$, where $`e`$ is the excess of that unitig alone and $`g_0`$ is the contig's own group. The statistic is the mean of $`f`$ on the foreign side minus its mean on the other side, each weighted by matching bases, multiplied by $`\sqrt{w_X w_Y/(w_X+w_Y)}`$, where $`w_X`$ and $`w_Y`$ are the matching bases of such unitigs on the two sides. The foreign part is then tested again with $`g^{*}`$ as its own group, and a cut whose two sides end in the same group is dropped. Grouping and breaking alternate until no contig is cut, for at most five rounds.
+where $`\epsilon = 0.02`$. A high score means that $`X`$ favours one foreign group over every other group and that $`Y`$ does not favour it too. A contig is cut when its highest score, over all candidates and both sides, reaches the breaking score of 2.5. The cut goes at the candidate that maximises a two-sample statistic comparing the two sides' preference for $`g^{\ast}`$ over the contig's own group, $`g_0`$, where $`g^{\ast}`$ is the foreign group of the highest-scoring candidate. For each unitig that has contact with other contigs, let $`f = (e(g^{\ast})+\epsilon)/(e(g^{\ast})+e(g_0)+2\epsilon)`$, where $`e`$ is the excess of that unitig alone. The statistic is the mean of $`f`$ on the foreign side minus its mean on the other side, each weighted by matching bases, multiplied by $`\sqrt{w_X w_Y/(w_X+w_Y)}`$, where $`w_X`$ and $`w_Y`$ are the matching bases of such unitigs on the two sides. Both parts are then tested again, the foreign part with $`g^{\ast}`$ as its own group, and a cut whose two sides end in the same group is dropped. Grouping and breaking alternate until no contig is cut, for at most five rounds.
 
 <a id="sub-s1-6"></a>
 
@@ -284,7 +284,7 @@ Identity is measured only where the haplotypes align, so the trend could instead
 
 The low coverage of haplotype 1 of chromosome 1 in Supplementary Table S11d, 44.5%, is not typical of the genome. Measured for every chromosome copy, the share of its length covered by another copy of the same chromosome has a median of 94.3% on *H. maculatum*, against 70.7% on *O. viciifolia*, 85.1% on *M. acuminata*, 76.6% on *M. sativa* and 93.6% on *S. tuberosum*. The low values belong to one haplotype of each chromosome: haplotype 1 is covered over 44.5 to 77.5% on the eight chromosomes, and 22 of the other 24 haplotypes over 92.4 to 97.5% (the two exceptions are 72.1 and 75.0%). This is the pattern the record of the truth assembly describes, three chromosomes that recombine and one univalent in each set of four.
 
-The errors follow this pattern. With the bins matched to the truth haplotypes within each chromosome, the divergent haplotype has 3.2% of its reads in the bin of another haplotype and 16.7% unplaced, and the three similar haplotypes each place 23.1 to 27.8% of their reads in the bins of the other two; these exchanges make up 78% of the mislabelled reads (table below). Haplotype 3 holds 41.6% of all errors, in part because on chromosome 2, which the chromosome grouping does not resolve, its accuracy is 1.4%.
+The errors follow this pattern. With the bins matched to the truth haplotypes within each chromosome, the divergent haplotype has 3.2% of its reads in the bin of another haplotype and 16.7% unplaced, and the three similar haplotypes each have 23.1 to 27.8% of their reads in the bins of the other two; these exchanges make up 78% of the mislabelled reads (table below). Haplotype 3 holds 41.6% of all errors, in part because on chromosome 2, which the chromosome grouping does not resolve, its accuracy is 1.4%.
 
 Of the 16.7% of haplotype 1 reads that are unplaced, 14.3 points are on paths that are placed on a primary contig but receive no label, because that contig joins none of the chromosome groups. These are 1,026 unitigs of 42.3 Mb in total and a median length of 40 kb, and they are repeat-like: each aligns to a median of 21 primary contigs, the limit on reported placements, against 2 for labelled unitigs of the same length, and recruits reads at a median depth of 56 against 16. Of those between 20 and 120 kb, 97% have no Hi-C contact with a chromosome group, against 60% of labelled unitigs. Of the 1,026, 808 have no link in the unitig graph, and labelling the others from their graph neighbours, repeated until no further unitig is reached, labels 90 of them and places reads that are 31.8% correct, so these reads are left unplaced. Only 11.5% of the unplaced reads of haplotype 1 lie in windows that the other haplotypes cover over less than a quarter of their length, so the sequence is not specific to that haplotype.
 
@@ -458,7 +458,7 @@ Read accuracy (%) over all truth-labelled reads. Solutions is the number $`n`$ o
 
 <a id="table-s5"></a>
 
-### Supplementary Table S5. Reads placed, $`K`$-way accuracy and per-haplotype precision, recall and F1 for every method.
+### Supplementary Table S5. Reads placed, $`K`$-way accuracy, per-haplotype precision, recall and F1, and read accuracy with unplaced reads scored at chance, for every method.
 
 **(a) Read accuracy decomposed, and the macro-averaged values**
 
@@ -1290,14 +1290,14 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 
 <a id="table-s11"></a>
 
-### Supplementary Table S11. Read accuracy stratified by haplotype identity and by alignability, for each genome and chromosome.
+### Supplementary Table S11. Read accuracy stratified by haplotype identity and by alignability, for each genome and chromosome, and the alignment between haplotypes.
 
 **(a) Read accuracy by identity to the nearest other haplotype**
 
-| Identity stratum | Reads | Share of reads (%) | Accuracy (%) | Within chromosome difference | Within chromosome accuracy |
+| Identity stratum (%) | Reads | Share of reads (%) | Accuracy (%) | Within chromosome difference | Within chromosome accuracy |
 |:--|--:|--:|--:|--:|--:|
 | **O. viciifolia*, 5,999,407 graded reads, chance 25.0%** |  |  |  |  |  |
-| $`<`$95 | 976,649 | 16.3 | 99.5 |  |  |
+| $`<`$95 | 976,649 | 16.3 | 99.5 | +0.4 | 99.5 |
 | 95.0–96.0 | 677,490 | 11.3 | 99.3 | +0.1 | 99.3 |
 | 96.0–97.0 | 1,250,587 | 20.8 | 99.4 | +0.3 | 99.4 |
 | 97.0–98.0 | 1,630,300 | 27.2 | 99.2 | +0.0 | 99.2 |
@@ -1307,7 +1307,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 | No alignment | 110,885 | 1.8 | 99.1 |  |  |
 | All graded reads | 5,999,407 | 100.0 | 99.2 |  | 99.2 |
 | **M. acuminata*, 5,568,992 graded reads, chance 33.3%** |  |  |  |  |  |
-| $`<`$95 | 553,938 | 9.9 | 96.7 |  |  |
+| $`<`$95 | 553,938 | 9.9 | 96.7 | +3.4 | 96.2 |
 | 95.0–96.0 | 444,541 | 8.0 | 97.4 | +3.9 | 96.7 |
 | 96.0–97.0 | 808,214 | 14.5 | 96.8 | +3.5 | 96.3 |
 | 97.0–98.0 | 1,971,365 | 35.4 | 92.0 | −1.8 | 91.0 |
@@ -1317,7 +1317,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 | No alignment | 64,191 | 1.2 | 99.4 |  |  |
 | All graded reads | 5,568,992 | 100.0 | 92.8 |  | 92.8 |
 | **M. sativa*, 4,503,949 graded reads, chance 25.0%** |  |  |  |  |  |
-| $`<`$95 | 334,835 | 7.4 | 84.4 |  |  |
+| $`<`$95 | 334,835 | 7.4 | 84.4 | +1.5 | 83.5 |
 | 95.0–96.0 | 244,510 | 5.4 | 88.5 | +5.8 | 87.8 |
 | 96.0–97.0 | 491,904 | 10.9 | 88.5 | +6.1 | 88.0 |
 | 97.0–98.0 | 1,043,196 | 23.2 | 88.4 | +6.1 | 88.1 |
@@ -1327,7 +1327,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 | No alignment | 11,380 | 0.3 | 63.1 |  |  |
 | All graded reads | 4,503,949 | 100.0 | 82.0 |  | 82.0 |
 | **S. tuberosum*, 2,242,004 graded reads, chance 25.0%** |  |  |  |  |  |
-| $`<`$95 | 444,017 | 19.8 | 72.5 |  |  |
+| $`<`$95 | 444,017 | 19.8 | 72.5 | −2.0 | 72.6 |
 | 95.0–96.0 | 257,540 | 11.5 | 77.5 | +2.9 | 77.5 |
 | 96.0–97.0 | 460,093 | 20.5 | 70.1 | −3.1 | 71.5 |
 | 97.0–98.0 | 440,439 | 19.6 | 79.7 | +4.8 | 79.4 |
@@ -1337,7 +1337,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 | No alignment | 47,339 | 2.1 | 40.8 |  |  |
 | All graded reads | 2,242,004 | 100.0 | 74.6 |  | 74.6 |
 | **H. maculatum*, 3,306,775 graded reads, chance 25.0%** |  |  |  |  |  |
-| $`<`$95 | 755,387 | 22.8 | 62.6 |  |  |
+| $`<`$95 | 755,387 | 22.8 | 62.6 | −2.7 | 66.5 |
 | 95.0–96.0 | 469,680 | 14.2 | 80.6 | +11.1 | 80.3 |
 | 96.0–97.0 | 245,223 | 7.4 | 69.8 | −0.6 | 68.6 |
 | 97.0–98.0 | 189,094 | 5.7 | 59.5 | −9.8 | 59.4 |
@@ -1468,7 +1468,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 
 **(c) Read accuracy by alignability of the window**
 
-| Alignability stratum | Reads | Share of reads (%) | Accuracy (%) |
+| Alignability stratum (%) | Reads | Share of reads (%) | Accuracy (%) |
 |:--|--:|--:|--:|
 | **O. viciifolia** |  |  |  |
 | 0–25 | 1,101,892 | 18.4 | 99.1 |
@@ -1592,7 +1592,7 @@ On *H. maculatum*, haplotype 1 is the divergent copy of each chromosome; haploty
 
 **(f) The near-identical stratum measured inside its own alignability band**
 
-| Genome | 0–25 | 25–50 | 50–75 | 75–95 | 95–100 |
+| Genome | Alignability band (%), difference in points 0–25 | Alignability band (%), difference in points 25–50 | Alignability band (%), difference in points 50–75 | Alignability band (%), difference in points 75–95 | Alignability band (%), difference in points 95–100 |
 |:--|--:|--:|--:|--:|--:|
 | *O. viciifolia* | thin | −3.2 | −6.2 | −1.8 | thin |
 | *M. acuminata* | thin | thin | −10.1 | +1.8 | −16.2 |
@@ -1600,7 +1600,7 @@ On *H. maculatum*, haplotype 1 is the divergent copy of each chromosome; haploty
 | *S. tuberosum* | thin | thin | thin | −21.5 | −23.5 |
 | *H. maculatum* | thin | +23.2 | +8.3 | +4.8 | thin |
 
-Graded reads are the truth-labelled reads. Each long read is placed in the 100 kb window of its own truth haplotype that contains its alignment midpoint. A window's identity is the identity to the haplotype that covers most of that window, measured as $`1-\mathtt{de}`$ from the minimap2 alignment, and a window has no alignment when no other haplotype of the same chromosome aligns to it at all. Accuracy is the share of a stratum's reads placed in the bin matched to their truth haplotype. In panel a the within-chromosome difference is the read-weighted mean, over chromosomes, of the stratum's accuracy minus that chromosome's own accuracy, and the within-chromosome accuracy is that difference added to the genome's accuracy over all graded reads. Alignability is the share of a window that the alignments of the other haplotypes of the same chromosome cover, averaged over those haplotypes; the strata of panel c are a window's own value and panel b gives the read-weighted mean, over that chromosome's graded reads, of the alignability of the window each read falls in. In panel d haplotype 1 of chromosome 1 is the target and the other haplotypes of that chromosome are the queries of one minimap2 run per chromosome and haplotype; blocks, block lengths and mean identity are over the alignment blocks whose query is haplotype 2. Chance accuracy is 25.0% at $`K=4`$ and 33.3% at $`K=3`$. Panels e and f cross the two strata, so a cell holds only the reads that are both in that identity stratum and in that alignability band. The Band column of panel e is that band over the windows carrying an identity, so it excludes the windows with no alignment that panel a counts in its own row and panel c counts in its 0–25 stratum. Panel f takes the near-identical stratum, 99.5 to 100% identity, and gives the read-weighted mean, over chromosomes, of the cell's accuracy minus that chromosome's accuracy in the same band, so chromosome-level failures and alignability are both held fixed; a cell is reported as thin when fewer than 20,000 reads contribute.
+Graded reads are the truth-labelled reads. Each long read is placed in the 100 kb window of its own truth haplotype that contains its alignment midpoint. A window's identity is the identity to its nearest haplotype, the other haplotype of the same chromosome that covers most of that window, measured as $`1-\mathtt{de}`$ from the minimap2 alignment, and a window has no alignment when no other haplotype of the same chromosome aligns to it at all. Accuracy is the share of a stratum's reads placed in the bin matched to their truth haplotype. In panel a the within-chromosome difference is the read-weighted mean, over chromosomes, of the stratum's accuracy minus that chromosome's own accuracy, and the within-chromosome accuracy is that difference added to the genome's accuracy over all graded reads. Alignability is the share of a window that the alignments of the other haplotypes of the same chromosome cover, averaged over those haplotypes; the strata of panel c are a window's own value and panel b gives the read-weighted mean, over that chromosome's graded reads, of the alignability of the window each read falls in. In panel d haplotype 1 of chromosome 1 is the target and the other haplotypes of that chromosome are the queries of one minimap2 run per chromosome and haplotype; blocks, block lengths and mean identity are over the alignment blocks whose query is haplotype 2. Chance accuracy is 25.0% at $`K=4`$ and 33.3% at $`K=3`$. Panels e and f cross the two strata, so a cell holds only the reads that are both in that identity stratum and in that alignability band. The Band column of panel e is that band over the windows carrying an identity, so it excludes the windows with no alignment that panel a counts in its own row and panel c counts in its 0–25 stratum. Panel f takes the near-identical stratum, 99.5 to 100% identity, and gives the read-weighted mean, over chromosomes, of the cell's accuracy minus that chromosome's accuracy in the same band, so chromosome-level failures and alignability are both held fixed; a cell is reported as thin when fewer than 20,000 reads contribute, a stricter limit than the 5,000 reads of Figure 2 of the main text because each cell of panel f is divided again by chromosome. Panel e gives the number of reads behind every cell.
 
 <a id="table-s12"></a>
 
