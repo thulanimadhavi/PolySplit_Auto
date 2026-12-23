@@ -25,7 +25,7 @@ Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 - [Table S1. Truth-label coverage: the four-way partition of every sequenced long read.](#table-s1)
 - [Table S2. Annealer search effort: restarts and temperature steps against read accuracy.](#table-s2)
 - [Table S3. Configuration of the five published baselines.](#table-s3)
-- [Table S4. Number of annealing solutions: the full grid and the solution the selector picks.](#table-s4)
+- [Table S4. Number of annealing solutions: the full grid, the solution the selector picks, and each solution alone.](#table-s4)
 - [Table S5. Reads placed, placed-read accuracy, per-haplotype precision, recall and F1, and read accuracy with unplaced reads scored at chance, for every method.](#table-s5)
 - [Table S6. Runtime per method, and PolySplit-Auto per step.](#table-s6)
 - [Table S7. The weight $`\lambda`$ and the two terms of the energy, and each step removed alone from the full method.](#table-s7)
@@ -429,7 +429,7 @@ C, chromosome number; K, ploidy; genome order is *O. viciifolia*, *M. acuminata*
 
 <a id="table-s4"></a>
 
-### Supplementary Table S4. Number of annealing solutions: the full grid and the solution the selector picks.
+### Supplementary Table S4. Number of annealing solutions: the full grid, the solution the selector picks, and each solution alone.
 
 **(a) Read accuracy against the number of annealing solutions**
 
@@ -1237,7 +1237,7 @@ In panel a, labelled is the share of unitig graph length that received a haploty
 | Majority rule, threshold 10% | 9 | 26 | 0 | 12 | 13 | 60 |
 | $`CK`$ | 28 | 33 | 32 | 48 | 32 | 173 |
 
-$`CK`$ is the number of distinct chromosome-haplotypes, each of which a perfect separation would claim exactly once. Clusters with truth-labelled reads counts the output clusters holding at least one truth-labelled read, which for ALLHiC can be fewer than the number of clusters it emits, given in Supplementary Table S5. An output cluster claims a chromosome-haplotype when that haplotype holds the largest share of the cluster's reads on that chromosome, among clusters holding at least the stated share of the chromosome; Claims is the number of (cluster, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Twice (Claimed twice in panels b and c) the number claimed by two or more clusters or, in panels b and c, scaffold groups. Share, in panel c, is Recovered as a percentage of $`CK`$. The main text reports the Recovered column at the 10% threshold. In panels b and c the unit is a scaffold group of a final assembly rather than a cluster of reads: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 chromosome-haplotypes. In panel d, under the majority rule a cluster claims a chromosome-haplotype only when that haplotype also holds more than half of the cluster's reads on that chromosome, and the control is the run of Table 3 of the main text on a randomised Hi-C contact table.
+$`CK`$ is the number of distinct chromosome-haplotypes, each of which a perfect separation would claim exactly once. Clusters with truth-labelled reads counts the output clusters holding at least one truth-labelled read, which for ALLHiC can be fewer than the number of clusters it emits, given in Supplementary Table S5. An output cluster claims a chromosome-haplotype when that haplotype holds the largest share of the cluster's reads on that chromosome, among clusters holding at least the stated share of the chromosome; Claims is the number of (cluster, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Twice (Claimed twice in panels b and c) the number claimed by two or more clusters or, in panels b and c, scaffold groups. Share, in panel c, is Recovered as a percentage of $`CK`$. The main text reports the Recovered column at the 10% threshold. In panels b and c the unit is a scaffold group of a final assembly, which claims the chromosome-haplotype to which the largest share of its length aligns: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 chromosome-haplotypes. In panel d, under the majority rule a cluster claims a chromosome-haplotype only when that haplotype also holds more than half of the cluster's reads on that chromosome, and the control is the run of Table 3 of the main text on a randomised Hi-C contact table.
 
 <a id="table-s10"></a>
 
