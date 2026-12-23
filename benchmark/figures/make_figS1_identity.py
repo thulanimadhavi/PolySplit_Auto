@@ -29,7 +29,7 @@ ax.set_ylabel('Read accuracy (%)', fontsize=8)
 ax.tick_params(axis='y', labelsize=7)
 for s in ('top', 'right'):
     ax.spines[s].set_visible(False)
-ax.legend(frameon=False, fontsize=8, loc='center left')
+ax.legend(frameon=False, fontsize=8, loc='center right', bbox_to_anchor=(1.0, 0.45))
 fig.tight_layout()
 fig.savefig(OUT + '.png', dpi=400)
 fig.savefig(OUT + '.pdf')

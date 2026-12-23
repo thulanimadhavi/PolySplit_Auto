@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 29 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 40 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -35,7 +35,7 @@ Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 - [Table S11. Read accuracy stratified by haplotype identity, per chromosome, and haplotype alignability.](#table-s11)
 - [Table S12. The reference-free application: AlBVR2 input and pipeline output.](#table-s12)
 - [Table S13. AlBVR2 assembly statistics per haplotype bin, and seeded against de novo scaffolding.](#table-s13)
-- [Table S14. 5-methylcytosine as a third kind of evidence, tested on *O. viciifolia*, *H. maculatum* and AlBVR2.](#table-s14)
+- [Table S14. 5-methylcytosine (5mC) as a third kind of evidence, tested on *O. viciifolia*, *H. maculatum* and AlBVR2.](#table-s14)
 
 This file holds the Supplementary Methods (Supplementary Section S1), further results (Supplementary Section S2), a fuller account of how accuracy depends on haplotype similarity (Supplementary Section S3), Supplementary Tables S1 to S14 and Supplementary Figures S1 and S2, which are cited by number in the main text. Throughout, the ploidy is $K$, the chromosome number is $C$, a haplotype bin is one of the $K$ genome-wide sets of reads PolySplit-Auto emits, and read accuracy is the share of all truth-labelled reads placed in the bin matched to their truth haplotype. Where all five benchmark genomes appear in a table they are in the same order: *Onobrychis viciifolia*, sainfoin, $K=4$ and $C=7$; *Musa acuminata*, dessert banana, $K=3$ and $C=11$; *Medicago sativa* `Xinjiangdaye', alfalfa, $K=4$ and $C=8$; *Solanum tuberosum* `Désirée', potato, $K=4$ and $C=12$; and *Hypericum maculatum*, $K=4$ and $C=8$. Supplementary Tables S12 and S13 and Supplementary Figure S2 are about AlBVR2, a second *M. sativa* individual with no haplotype-resolved assembly. Supplementary Table S14 is about *O. viciifolia* in panels a to c, *H. maculatum* in panel d and AlBVR2 in panel e.
 
@@ -62,7 +62,7 @@ The sequencing input and the two depth estimates of each genome are below; the o
 | Haploid read depth $d$, fitted | 47 | 65 | 19 | 22 | 29 |
 | Primary contigs (count) | 2,158 | 574 | 2,083 | 1,741 | 1,352 |
 
-N50 is the length-weighted median read length. Hi-C alignments retained counts read ends, not pairs. The hifiasm depth is its heterozygous coverage estimate from the first run, which configures the second run, and the fitted depth $d$ is that of the copy-number classification (Section S1.2). The phased haplotype assemblies of *H. maculatum* used as truth are GCA_986264625.1, GCA_986264605.1, GCA_986264615.1 and GCA_986264645.1.
+N50 is the length-weighted median read length. Hi-C alignments retained counts read ends, not pairs. The hifiasm depth is its heterozygous coverage estimate from the first run, which configures the second run, and the fitted depth $d$ is that of the copy-number classification (Supplementary Section S1.2). The phased haplotype assemblies of *H. maculatum* used as truth are GCA_986264625.1, GCA_986264605.1, GCA_986264615.1 and GCA_986264645.1.
 
 <a id="sub-s1-2"></a>
 
@@ -120,7 +120,7 @@ where $\epsilon = 0.02$. A high score means that $X$ favours one foreign group o
 
 ### S1.6 Energy minimisation
 
-Before the search, $W$ and $R$ are both divided by $\sum_{ij}|W_{ij}|$ over the whole genome, which leaves the minimiser and $\lambda$ unchanged and puts every genome on the same energy scale. The paths of a chromosome group form a graph with an edge wherever $W_{ij} - \lambda R_{ij}$ is non-zero, and each connected component of this graph is minimised on its own; a path with no edge stays unlabelled. In every chromosome group one component holds nearly all of the sequence:
+Before the search, $W$ and $R$ are both divided by $\sum_{ij}|W_{ij}|$ over the whole genome, which leaves the minimiser and $\lambda$ unchanged and puts every genome on the same energy scale. The paths of a chromosome group form a graph with an edge wherever $W_{ij} - \lambda R_{ij}$ is non-zero, and each connected component of this graph is minimised on its own; a path with no edge stays unlabelled. Summed over the chromosome groups of a genome, the largest components hold 99.7% or more of the reads on connected paths:
 
 | Genome | Groups | Reads on paths (%) largest component | Reads on paths (%) other components | Reads on paths (%) paths with no edge | Reads on paths (%) other groups |
 |:--|--:|--:|--:|--:|--:|
@@ -130,11 +130,11 @@ Before the search, $W$ and $R$ are both divided by $\sum_{ij}|W_{ij}|$ over the 
 | *S. tuberosum* | 12 | 95.18 | 0.20 | 4.47 | 0.15 |
 | *H. maculatum* | 7 | 88.79 | 0.02 | 3.21 | 7.97 |
 
-Groups is the number of chromosome groups whose largest component has at least 150 paths. Largest component sums the largest component of each of these groups, and other components their components of two or more paths. Other groups are the paths of every remaining chromosome group. A chromosome group has 1 to 7 components of two or more paths. Source: stratify/INTERVALS_COMPONENTS.txt.
+Groups is the number of chromosome groups whose largest component has at least 150 paths. Largest component sums the largest component of each of these groups, and other components their components of two or more paths. Other groups are the paths of every remaining chromosome group; on *H. maculatum* only seven chromosome groups have a component of 150 paths. A chromosome group has 1 to 7 components of two or more paths. Source: stratify/INTERVALS_COMPONENTS.txt.
 
 The minimisation is simulated annealing (Kirkpatrick et al., 1983) with Metropolis acceptance (Metropolis et al., 1953), from random labels. Each of 60 steps proposes one random relabelling of every path, in random order. The temperature falls geometrically from half the component's mean spread of a path's energy over its $K$ labels to a thousandth of that. Each of 40 random restarts, or three for components of at most four paths, is followed by two local searches, alternated until neither improves. Iterated conditional modes (Besag, 1986) moves each path to its best label in turn. A block move in the style of Kernighan and Lin (1970) takes runs of 2, 4, 8 and more paths adjacent along a primary contig, overlapping by half, and whole contigs, and applies the best of the $K!$ relabellings to each run if it lowers the energy. The restart with the lowest energy is kept. Supplementary Table S2 varies the number of restarts and of temperature steps.
 
-*Solution selection.* One run over all chromosome groups gives one labelling of the genome, a *solution*. The search is stochastic, so it is repeated with eleven random seeds and one solution is kept whole. Chromosome groups share no energy terms, so the best labelling of each group could instead be chosen separately; this changes read accuracy by at most 0.3 points (Supplementary Section S2), and whole solutions are kept because they are simpler. A solution is rejected when a chromosome group holding at least 0.2% of the reads on paths has reads in fewer than $K$ labels, which caps that chromosome at about $(K-1)/K$. Of the rest, the solution with the lowest total energy is selected; if all are rejected, the one with the fewest such groups is kept, ties broken by energy.
+*Solution selection.* One run over all chromosome groups gives one labelling of the genome, a *solution*. The search is stochastic, so it is repeated with eleven random seeds and one solution is kept whole. Chromosome groups share no energy terms, so the best labelling of each group could instead be chosen separately; this changes read accuracy by at most 0.3 points (Supplementary Section S2), and whole solutions are kept because they are simpler. A solution is rejected when a chromosome group holding at least 0.2% of the reads on paths has reads in fewer than $K$ labels, which caps the accuracy on that chromosome at about $(K-1)/K$. Of the rest, the solution with the lowest total energy is selected; if all are rejected, the one with the fewest such groups is kept, ties broken by energy.
 
 *Consensus.* The consensus of the ablation combines the eleven solutions in place of selecting one: for each pair of paths, the fraction of the eleven solutions that give them the same label, minus $1/K$, is used in place of $W$ with $R = 0$ and partitioned by the same annealer.
 
@@ -142,7 +142,7 @@ The minimisation is simulated annealing (Kirkpatrick et al., 1983) with Metropol
 
 ### S1.7 Label alignment
 
-For every pair of chromosome groups joined by at least 200 Hi-C contacts, the contacts between label $a$ of one group and label $b$ of the other are counted into a $K \times K$ table. Each cell is converted to the standardised residual $(O - \hat{O})/\sqrt{\hat{O} + 1}$, where $O$ is the observed count and $\hat{O}$ the count expected from the row and column totals, and each of the $K!$ ways of matching the labels of the two groups is scored by the sum of its matched cells. Each group starts as a set of its own, and the pairs are taken in decreasing order of the margin between their best and second-best matching. When a pair links two different sets, the labels of all groups in one set are permuted by the best matching and the two sets are joined; a pair within one set is skipped. The connected components within one group (Section S1.6) are labelled separately and are not aligned to each other.
+For every pair of chromosome groups joined by at least 200 Hi-C contacts, the contacts between label $a$ of one group and label $b$ of the other are counted into a $K \times K$ table. Each cell is converted to the standardised residual $(O - \hat{O})/\sqrt{\hat{O} + 1}$, where $O$ is the observed count and $\hat{O}$ the count expected from the row and column totals, and each of the $K!$ ways of matching the labels of the two groups is scored by the sum of its matched cells. Each group starts as a set of its own, and the pairs are taken in decreasing order of the margin between their best and second-best matching. When a pair links two different sets, the labels of all groups in one set are permuted by the best matching and the two sets are joined; a pair within one set is skipped. The connected components within one group (Supplementary Section S1.6) are labelled separately and are not aligned to each other.
 
 <a id="sub-s1-8"></a>
 
@@ -172,7 +172,7 @@ Every constant takes the same value on all five benchmark genomes _[pending] and
 | Copy number | Shortest low-depth unitig kept | 20 kb | set for memory, not accuracy: without it *M. sativa* has 63,773 paths and $W$ and $R$ grow from 1 to 30 GB |
 | Placement | Secondary alignments | up to 20, score at least 0.1 of the best | deliberately permissive, since the placements enter as weights and are not thresholded; set on *S. tuberosum* and *M. sativa*, before the other three genomes were run |
 | Hi-C contacts | Lowest mapping quality | 20 | chosen on *S. tuberosum* and *M. sativa*, where the other values tried were less accurate, before the other three genomes were run _[pending] [accuracy at 1, 10 and 30 is being measured on all five genomes]_ |
-| Grouping | Louvain resolutions | 15 values from 1 to 128 | a search grid, not a tuned value: ending it at 64 or 256 gives the same chromosome groups (Section S1.4) |
+| Grouping | Louvain resolutions | 15 values from 1 to 128 | a search grid, not a tuned value: ending it at 64 or 256 changes at most 0.04% of the primary-contig length (Supplementary Section S1.4) |
 | Grouping | Community size limit | half the average chromosome length | chosen on the benchmark genomes |
 | Grouping | Smallest community merged | 1% of the total length | set when the grouping step was written; not varied on the benchmark genomes |
 | Breaking | Matching bases on each side of a cut | at least 10 Mb | set with the breaking step, which was developed on the benchmark genomes |
@@ -180,10 +180,10 @@ Every constant takes the same value on all five benchmark genomes _[pending] and
 | Breaking | Breaking score | 2.5 | chosen on the benchmark genomes |
 | Breaking | Rounds of grouping and breaking | at most 5 | an upper bound: the loop stops at the first round that makes no cut |
 | Labelling | Weight $\lambda$ of $R$ | $\sum\vert W\vert /\sum R$, per genome | derived from the data, not tuned |
-| Annealing | Temperature steps | 60 | fixed with the annealer (sensitivity in Supplementary Table S2) |
-| Annealing | Restarts | 40, or 3 for at most 4 paths | the best energy stops improving by 40 on *S. tuberosum* and *M. sativa*, and 160 gives the same energy; not tuned on accuracy (sensitivity in Supplementary Table S2) |
+| Annealing | Temperature steps | 60 | fixed with the annealer _[pending] (sensitivity in Supplementary Table S2)_ |
+| Annealing | Restarts | 40, or 3 for at most 4 paths | the best energy stops improving by 40 on *S. tuberosum* and *M. sativa*, and 160 gives the same energy; not tuned on accuracy _[pending] (sensitivity in Supplementary Table S2)_ |
 | Annealing | Temperature range | half the mean spread to 1/1000 of it | fixed with the annealer |
-| Selection | Solutions | 11 | not tuned: one solution is as accurate as eleven (Table S4) |
+| Selection | Solutions | 11 | not tuned: one solution is as accurate as eleven (Supplementary Table S4) |
 | Selection | Smallest chromosome group checked | 0.2% of the reads on paths | set with the check, to ignore fragments |
 | Label alignment | Contacts between two chromosome groups | at least 200 | set with the step, which was developed on the benchmark genomes |
 | Scaffolding | HapHiC alignment filter | mapping quality 1, `--nm 3` | the filter given in the HapHiC documentation |
@@ -194,7 +194,7 @@ Every constant takes the same value on all five benchmark genomes _[pending] and
 | minimap2 | 2.31 (r1302) | read recruitment, placements, Hi-C alignment, contig transfer, truth labels, window identity |
 | NetworkX | 3.2.1 | Louvain grouping |
 | NumPy, SciPy | 1.26.4, 1.13.1 | depth fit, annealing |
-| samtools | 1.24 | BAM input and filtering |
+| samtools | 1.24 | BAM input and filtering (Danecek et al., 2021) |
 | BWA-MEM | 0.7.19 (r1273) | Hi-C alignment for scaffolding |
 | SAMBLASTER | 0.1.26 | duplicate marking for scaffolding |
 | HapHiC | 1.0.7 | scaffolding and baseline |
@@ -213,7 +213,7 @@ Every constant takes the same value on all five benchmark genomes _[pending] and
 
 *Unitig level.* Unitig accuracy is the share of graded unitig length, that of labelled unitigs carrying truth-labelled reads, whose label matches the majority truth haplotype of those reads. Switch error treats each truth haplotype of each chromosome as one phase block and counts every change of bin between consecutive placed reads in truth order, per megabase and per pair of consecutive reads, because genomes sampled at different read densities are not comparable per megabase alone.
 
-*Haplotype divergence.* Each truth-labelled read falls in the 100 kb window of its truth haplotype that contains its alignment midpoint. A window's *identity* is the minimap2 alignment identity, $1 - \mathtt{de}$, to its *nearest* haplotype, the other haplotype of the same chromosome that covers most of it, and its *alignability* is the share of the window that the alignments of the other haplotypes of that chromosome cover, averaged over those haplotypes.
+*Haplotype divergence.* Each truth-labelled read falls in the 100 kb window of its truth haplotype that contains its alignment midpoint. A window's *identity* is the minimap2 alignment identity, $1 - \mathtt{de}$ with `de` the per-base divergence that minimap2 reports, to its *nearest* haplotype, the other haplotype of the same chromosome that covers most of it, and its *alignability* is the share of the window that the alignments of the other haplotypes of that chromosome cover, averaged over those haplotypes.
 
 *Assembly level.* Completeness is the share of the BUSCO genes of embryophyta_\allowbreak odb12 (Manni et al., 2021) found complete by compleasm (Huang and Li, 2023), consensus quality the Merqury quality value (Rhie et al., 2020), and the anchored fraction the share of assembled length placed into a *scaffold group*, the set of contigs that HapHiC orders into one scaffold, quoted with the number of scaffold groups. Each bin was also scaffolded de novo, with HapHiC clustering the contigs itself (Supplementary Section S1.9).
 
@@ -229,7 +229,7 @@ The published methods differ in how they treat sequence the assembler collapsed.
 
 ### S1.13 A test of 5-methylcytosine as a third kind of evidence
 
-High-fidelity reads carry 5-methylcytosine calls, so on *O. viciifolia* a term $\nu P_{ij}$ was added to $W_{ij} - \lambda R_{ij}$ in Equation 2 of the main text. It is positive when two paths that cover the same interval have more similar methylation levels there than such a pair typically does, and $\nu$ is set by the rule that fixes $\lambda$, scaled by the share of cannot-link pairs that $P$ reaches. Eleven solutions were generated with the term, eleven without, and eleven for each of three shuffled-partner controls, which redistribute the same coupling values over randomly chosen pairs of paths. A second and cheaper test was run on *H. maculatum*, asking only whether the evidence is present before any read is allowed to move. For every pair of paths covering a shared interval, methylation levels were compared at the sites the two have in common, and the resulting separation of same-label from different-label pairs was measured against a permutation null. Both thresholds it needs, the read depth required to call a site and the number of shared sites required to score a pair, were set at the median of their own distribution. This test uses no truth labels, so it measures whether the signal exists rather than whether using it would help. A third test was run on AlBVR2, whose 5-methylcytosine calls come from nanopore reads of the same individual. The truth-free test was applied first, and the term was then added to the energy as on *O. viciifolia*: eleven solutions were generated with the term, eleven without, and eleven for one shuffled-partner control, which redistributes the same coupling values over randomly chosen cannot-link pairs. AlBVR2 has no truth assembly, so each solution was compared with the solution without the term at the same random number stream, over paths of the same chromosome group. The truth-free test finds the signal (area under the curve 0.669 against a permutation null of 0.500 $\pm$ 0.007), but the term places 85.9% of reads in the same bin as the solution without it and the shuffled control places 86.0%, which is also the agreement between two solutions without the term at different random number streams. The term is not part of the method: the released code leaves $\nu$ at zero and no other result in this paper used it. The results are in Supplementary Table S14. _[pending] [Table S14 is from an earlier version of the pipeline: its no-coupling arm averages 94.8% on O. viciifolia, against 98.3% for the mean of eleven solutions in Table 3 of the main text. State which version, or rerun.]_
+High-fidelity reads carry 5-methylcytosine calls, so on *O. viciifolia* a term $\nu P_{ij}$ was added to $W_{ij} - \lambda R_{ij}$ in Equation 2 of the main text. It is positive when two paths that cover the same interval have more similar methylation levels there than such a pair typically does, and $\nu$ is set by the rule that fixes $\lambda$, scaled by the share of cannot-link pairs that $P$ reaches. Eleven solutions were generated with the term, eleven without, and eleven for each of three shuffled-partner controls, which redistribute the same coupling values over randomly chosen pairs of paths. A second and cheaper test was run on *H. maculatum*, asking only whether the evidence is present before any read is allowed to move. For every pair of paths covering a shared interval, methylation levels were compared at the sites the two have in common, and the resulting separation of same-label from different-label pairs was measured against a permutation null. Both thresholds it needs, the read depth required to call a site and the number of shared sites required to score a pair, were set at the median of their own distribution. This test uses no truth labels, so it measures whether the signal exists rather than whether using it would help. A third test was run on AlBVR2, whose 5-methylcytosine calls come from nanopore reads of the same individual. The truth-free test was applied first, and the term was then added to the energy as on *O. viciifolia*: eleven solutions were generated with the term, eleven without, and eleven for one shuffled-partner control, which redistributes the same coupling values over randomly chosen cannot-link pairs. AlBVR2 has no truth assembly, so each solution was compared with the solution without the term at the same random number stream, over paths of the same chromosome group. The truth-free test finds the signal (area under the curve 0.669 against a permutation null of 0.500 $\pm$ 0.007), but the term places 85.9% of reads in the same bin as the solution without it and the shuffled control places 86.0%, which is also the agreement between two solutions without the term at different random number streams. The term is not part of the method: the released code leaves $\nu$ at zero and no other result in this paper used it. _[pending] The results are in Supplementary Table S14. [Table S14 is from an earlier version of the pipeline: its no-coupling arm averages 94.8% on O. viciifolia, against 98.3% for the mean of eleven solutions in Table 3 of the main text. State which version, or rerun.]_
 
 <a id="sec-2"></a>
 
@@ -239,7 +239,7 @@ This section gives in full the results that the main text summarises in a senten
 
 *Unitig accuracy and switch error.* Unitig accuracy over graded length runs from 73.6% on *H. maculatum* to 97.3% on *O. viciifolia*, with 81.0 to 94.2% of the unitig graph labelled, and the accuracy among the placed reads sits 1.9 to 3.7 points above it on every genome. Both rest on the same truth-labelled reads, so this agreement is not an independent check (Supplementary Table S8). Switch error is lowest on *O. viciifolia* and *M. acuminata*, 5.5 and 14.3 switches per megabase, and highest on *H. maculatum*, 81.5. Per megabase it understates *S. tuberosum*, whose truth-labelled reads are sampled at 784 per megabase against 1,645 for *M. sativa*; per pair of consecutive reads its rate, 7.2%, is the highest of the five. The majority vote over graph neighbours lowers switch error on every genome, from 6.1, 17.9, 46.7, 55.5 and 85.3 to 5.5, 14.3, 45.2, 54.3 and 81.5 switches per megabase on the five genomes, and changes read accuracy by 0.1 points or less (Supplementary Table S8d). The read partition that is assembled, in which the reads of a collapsed unitig are dealt among its bins, has a read accuracy of 99.1, 92.8, 81.3, 74.8 and 69.1% on the five genomes in the order of Table 1, against 99.2, 92.8, 82.0, 74.6 and 69.2% for the graded partition. Of all long reads, with or without a truth label, the graded partition places 96.1, 98.4, 91.0, 94.6 and 90.9%.
 
-*The truth filter and selection per chromosome group.* A read receives a truth label when its best alignment to the truth assembly has mapping quality 20 or more. With the filter at 1, which admits reads that the truth places with less certainty, the read accuracy of PolySplit-Auto is 97.0, 91.1, 79.7, 68.4 and 66.9% on the five genomes in the order of Table 1; with the filter at 60 it is 99.3, 93.1, 83.2, 75.1 and 69.2%, against 99.2, 92.8, 82.0, 74.6 and 69.2% at 20. Selecting the lowest-energy labelling of each chromosome group separately, in place of one whole solution, gives 99.2, 93.0, 81.9, 74.9 and 69.2%. PolySplit-Auto has the highest read accuracy on every genome at both settings (table below).
+*The truth filter and selection per chromosome group.* A read receives a truth label when its best alignment to the truth assembly has mapping quality 20 or more. With the filter at 1, which admits reads that the truth places with less certainty, the read accuracy of PolySplit-Auto is 97.0, 91.1, 79.7, 68.4 and 66.9% on the five genomes in the order of Table 1; with the filter at 60 it is 99.3, 93.1, 83.2, 75.1 and 69.2%, against 99.2, 92.8, 82.0, 74.6 and 69.2% at 20. PolySplit-Auto has the highest read accuracy on every genome at both filter settings (table below). Selecting the lowest-energy labelling of each chromosome group separately, in place of one whole solution, gives 99.2, 93.0, 81.9, 74.9 and 69.2%.
 
 | Filter | Method | *O. viciifolia* | *M. acuminata* | *M. sativa* | *S. tuberosum* | *H. maculatum* | Mean |
 |--:|:--|--:|--:|--:|--:|--:|--:|
@@ -258,9 +258,11 @@ This section gives in full the results that the main text summarises in a senten
 
 Read accuracy (%) with a truth label given to reads whose best alignment to the truth assembly has mapping quality of at least 1 or at least 60, in place of 20. The read assignments are those of Table 2 of the main text; only the truth labels change. PHap is shown in the grading used in the main text.
 
-*GPhase with one cluster for every unitig.* GPhase places some unitigs in more than one cluster, and in Table 2 of the main text these are left unassigned. With each such unitig given the first cluster that GPhase lists for it, GPhase places 99.5, 85.8, 92.5, 88.7 and 86.9% of the truth-labelled reads on the five genomes in the order of Table 1, against 99.3, 85.6, 87.6, 84.4 and 85.5%, and its read accuracy is 78.2, 79.5, 73.1, 68.2 and 51.8%, against 78.2, 79.4, 70.3, 67.5 and 51.3%. PolySplit-Auto stays above it on every genome. Its recovered chromosome-haplotypes under this rule are 27, 30, 31, 43 and 29 at the 10% threshold, the same as in Table 2 of the main text, and 27, 30, 31, 44 and 30 at the 5% threshold.
+*GPhase with one cluster for every unitig.* GPhase places some unitigs in more than one cluster, and in Table 2 of the main text these are left unassigned. With each such unitig given the first cluster that GPhase lists for it, GPhase places 99.5, 85.8, 92.5, 88.7 and 86.9% of the truth-labelled reads on the five genomes in the order of Table 1, against 99.3, 85.6, 87.6, 84.4 and 85.5%, and its read accuracy is 78.2, 79.5, 73.1, 68.2 and 51.8%, against 78.2, 79.4, 70.3, 67.5 and 51.3%. PolySplit-Auto stays above it on every genome. GPhase's recovered chromosome-haplotypes under this rule are 27, 30, 31, 43 and 29 at the 10% threshold, the same as in Table 2 of the main text, and 27, 30, 31, 44 and 30 at the 5% threshold, where it then ties with PolySplit-Auto on *S. tuberosum* (44 each) in place of leading 46 to 44 (Supplementary Table S9a).
 
-*C-Phasing with its rescue of collapsed contigs.* C-Phasing has an optional step that detects collapsed contigs by read depth and places copies of them in further clusters. It was applied to the clusters of the C-Phasing runs of Table 2, with the collapsed unitigs detected from the read depth recorded in the unitig graph, and a read on a unitig placed in several clusters was assigned to one of them at random. The step detected 203, 232, 1,524, 3,766 and 579 collapsed unitigs on the five genomes in the order of Table 1 and added 3, 100, 127, 1,820 and 86 copies. The read accuracy of C-Phasing with the step is 98.6, 65.6, 80.2, 68.0 and 68.4%, against 98.6, 65.6, 80.7, 68.5 and 68.6% without it.
+*Recovered chromosome-haplotypes under other rules.* The counts of every method at the 5% and 10% thresholds, and the number of chromosome-haplotypes claimed by two or more clusters, are in Supplementary Table S9a. Neither threshold asks how pure a cluster is, and a genome-wide bin holds about $1/K$ of every chromosome, so a bin reaches the threshold on nearly every chromosome whatever it contains. Supplementary Table S9d therefore repeats the count under a majority rule, in which a cluster claims a chromosome-haplotype only when that haplotype also holds more than half of the cluster's reads on that chromosome. PolySplit-Auto then recovers 161 of the 173 chromosome-haplotypes, against 154 for C-Phasing, 152 for HapHiC, 149 for GPhase, 131 for PHap and 7 for ALLHiC; it recovers as many as or more than every other method on four genomes, and on *S. tuberosum* GPhase recovers 42 against 39. _[pending] The control with no Hi-C information measures what the rules give to bins that carry no contact signal: on the four genomes for which it has finished, it recovers 99 of 125 chromosome-haplotypes under the 10% rule and 48 under the majority rule, against 123 and 122 for the full method [add S. tuberosum when its control ends]._
+
+*C-Phasing with its rescue of collapsed contigs.* C-Phasing has an optional step that detects collapsed contigs by read depth and places copies of them in further clusters. It was applied to the clusters of the C-Phasing runs of Table 2 of the main text, with the collapsed unitigs detected from the read depth recorded in the unitig graph, and a read on a unitig placed in several clusters was assigned to one of them at random. The step detected 203, 232, 1,524, 3,766 and 579 collapsed unitigs on the five genomes in the order of Table 1 and added 3, 100, 127, 1,820 and 86 copies. The read accuracy of C-Phasing with the step is 98.6, 65.6, 80.2, 68.0 and 68.4%, against 98.6, 65.6, 80.7, 68.5 and 68.6% without it.
 
 _[pending]_ *The assemblies.* Assembling and scaffolding each bin recovers all 28, 33 and 32 chromosome-haplotypes of *O. viciifolia*, *M. acuminata* and *M. sativa*, 44 of 48 on *S. tuberosum* and 24 of 32 on *H. maculatum*, with every scaffolded base graded against the truth assembly (Supplementary Table S9). *H. maculatum* cannot reach a complete set, because its four bins yield 6, 5, 8 and 6 scaffold groups where 8 are expected, 25 groups for 32 slots. Of the assembled length, 97.9 to 100.0% is anchored into scaffolds, BUSCO completeness ranges from 78.7% on the weakest *H. maculatum* bin to 97.6% on the strongest *O. viciifolia* bin, and the consensus quality value ranges from 61.5 to 68.4 (Supplementary Table S10). HapHiC emits chromosome-haplotype clusters and no genome-wide bins, so to compare assemblies its clusters were combined into $K$ haplotype sets using the truth assembly, which PolySplit-Auto is never given. The mean BUSCO completeness of those sets is 63.1 to 92.8% across the five genomes, against 90.6 to 96.1% for the PolySplit-Auto bins, and is lower on every genome; their consensus quality is 62.5 to 70.8 (Supplementary Table S10c).
 
@@ -274,9 +276,9 @@ _[pending]_ *AlBVR2.* The pipeline returns four haplotype bins, each of which as
 
 _[pending]_ The main text summarises how read accuracy depends on how similar the haplotypes are. This section gives the comparison in full. Identity and alignability are defined in Supplementary Section S1.11, and the stratified numbers are from Supplementary Table S11 or Supplementary Figure S1.
 
-The method's errors should concentrate where the haplotypes are hardest to tell apart, and the clearest test is within a single chromosome, whose own accuracy is then held fixed. On chromosome 5 of *H. maculatum*, which the method resolves at 80.5% accuracy, read accuracy falls from 89.8% in windows at 96 to 97% identity to the nearest other haplotype to 66.8% in windows above 99.5%. Chromosome 2, which the method does not resolve, at 53.0%, shows the reverse: 26.1 to 50.2% in the windows below 98% identity, which hold most of its reads, against 98.1 to 99.4% above it. [An earlier version of Supplementary Table S11 showed no trend on chromosome 2; confirm.] The relationship is therefore reported per chromosome and not pooled.
+Read accuracy should be lowest where the haplotypes are hardest to tell apart, and the clearest test is within a single chromosome, whose own accuracy is then held fixed. On chromosome 5 of *H. maculatum*, which the method resolves at 80.5% accuracy, read accuracy falls from 89.8% in windows at 96 to 97% identity to the nearest other haplotype to 66.8% in windows above 99.5%. Chromosome 2, which the method does not resolve, at 53.0%, shows the reverse: 26.1 to 50.2% in the windows below 98% identity, which hold most of its reads, against 98.1 to 99.4% above it. [An earlier version of Supplementary Table S11 showed no trend on chromosome 2; confirm.] The relationship is therefore reported per chromosome and not pooled.
 
-Identity is measured only where the haplotypes align, so the trend could instead reflect which windows carry an identity at all; cross-tabulating the two separates them. In *M. acuminata* windows with an alignability of at least 95%, over 1.88 million graded reads, accuracy falls monotonically with identity, from 97.2% below 95% identity to 59.2% above 99.5%. Measured inside an alignability band and against each chromosome's own accuracy, reads in near-identical windows fall below their chromosome's accuracy on four genomes (a different measure from the accuracy by identity stratum of the main text, on which *O. viciifolia* stays at 88.9% or more), by up to 6.2 points on *O. viciifolia*, 16.2 on *M. acuminata*, 23.5 on *S. tuberosum* and 31.5 on *M. sativa*. On *M. acuminata* and *S. tuberosum* the shortfall is largest in the band of highest alignability, the opposite of what a residual alignability effect would produce. *H. maculatum* is the exception: there near-identical windows are more accurate than their chromosome (Supplementary Table S11f), accuracy does not fall with identity, and it is lowest, 55.2%, in the band of 25 to 50% alignability, against 69.8 to 77.9% in the other alignability bands. The low coverage of haplotype 1 of chromosome 1 in Supplementary Table S11d, 44.5%, is not a property of the genome. Measured for every chromosome copy, the share of its length covered by another copy of the same chromosome has a median of 94.3% on *H. maculatum*, against 70.7% on *O. viciifolia*, 85.1% on *M. acuminata*, 76.6% on *M. sativa* and 93.6% on *S. tuberosum*. The low values belong to one haplotype of each chromosome: haplotype 1 is covered over 44.5 to 77.5% on the eight chromosomes, and 22 of the other 24 haplotypes over 92.4 to 97.5% (the two exceptions are 72.1 and 75.0%). This is the pattern the record of the truth assembly describes, three chromosomes that recombine and one univalent in each set of four. The errors follow it. With the bins matched to the truth haplotypes within each chromosome, the divergent haplotype has 3.2% of its reads in the bin of another haplotype and 16.7% unplaced, and the three similar haplotypes each place 23.1 to 27.8% of their reads in the bins of the other two; these exchanges make up 78% of the mislabelled reads (table below). Haplotype 3 holds 41.6% of all errors, in part because on chromosome 2, which the chromosome grouping does not resolve, its accuracy is 1.4%. Of the 16.7% of haplotype 1 reads that are unplaced, 14.3 points sit on paths that are placed on a primary contig but receive no label, because that contig joins none of the chromosome groups. These are 1,026 unitigs of 42.3 Mb in total and a median length of 40 kb, and they are repeat-like: each aligns to a median of 21 primary contigs, the limit on reported placements, against 2 for labelled unitigs of the same length, and recruits reads at a median depth of 56 against 16. Of those between 20 and 120 kb, 97% have no Hi-C contact with a chromosome group, against 60% of labelled unitigs. Of the 1,026, 808 have no link in the unitig graph, and labelling the others from their graph neighbours, repeated until no further unitig is reached, labels 90 of them and places reads that are 31.8% correct, so these reads are left unplaced. Only 11.5% of the unplaced reads of haplotype 1 lie in windows that the other haplotypes cover over less than a quarter of their length, so the sequence is not specific to that haplotype.
+Identity is measured only where the haplotypes align, so the trend could instead reflect which windows carry an identity at all; cross-tabulating the two separates them. In *M. acuminata* windows with an alignability of at least 95%, over 1.88 million truth-labelled reads, accuracy falls monotonically with identity, from 97.2% below 95% identity to 59.2% above 99.5%. Measured inside an alignability band and against each chromosome's own accuracy, reads in near-identical windows fall below their chromosome's accuracy on four genomes (a different measure from the accuracy by identity stratum of the main text, on which *O. viciifolia* stays at 88.9% or more), by up to 6.2 points on *O. viciifolia*, 16.2 on *M. acuminata*, 23.5 on *S. tuberosum* and 31.5 on *M. sativa*. On *M. acuminata* and *S. tuberosum* the shortfall is largest in the band of highest alignability, the opposite of what a residual alignability effect would produce. *H. maculatum* is the exception: there near-identical windows are more accurate than their chromosome (Supplementary Table S11f), accuracy does not fall with identity, and it is lowest, 55.2%, in the band of 25 to 50% alignability, against 69.8 to 77.9% in the other alignability bands. The low coverage of haplotype 1 of chromosome 1 in Supplementary Table S11d, 44.5%, is not a property of the genome. Measured for every chromosome copy, the share of its length covered by another copy of the same chromosome has a median of 94.3% on *H. maculatum*, against 70.7% on *O. viciifolia*, 85.1% on *M. acuminata*, 76.6% on *M. sativa* and 93.6% on *S. tuberosum*. The low values belong to one haplotype of each chromosome: haplotype 1 is covered over 44.5 to 77.5% on the eight chromosomes, and 22 of the other 24 haplotypes over 92.4 to 97.5% (the two exceptions are 72.1 and 75.0%). This is the pattern the record of the truth assembly describes, three chromosomes that recombine and one univalent in each set of four. The errors follow it. With the bins matched to the truth haplotypes within each chromosome, the divergent haplotype has 3.2% of its reads in the bin of another haplotype and 16.7% unplaced, and the three similar haplotypes each place 23.1 to 27.8% of their reads in the bins of the other two; these exchanges make up 78% of the mislabelled reads (table below). Haplotype 3 holds 41.6% of all errors, in part because on chromosome 2, which the chromosome grouping does not resolve, its accuracy is 1.4%. Of the 16.7% of haplotype 1 reads that are unplaced, 14.3 points sit on paths that are placed on a primary contig but receive no label, because that contig joins none of the chromosome groups. These are 1,026 unitigs of 42.3 Mb in total and a median length of 40 kb, and they are repeat-like: each aligns to a median of 21 primary contigs, the limit on reported placements, against 2 for labelled unitigs of the same length, and recruits reads at a median depth of 56 against 16. Of those between 20 and 120 kb, 97% have no Hi-C contact with a chromosome group, against 60% of labelled unitigs. Of the 1,026, 808 have no link in the unitig graph, and labelling the others from their graph neighbours, repeated until no further unitig is reached, labels 90 of them and places reads that are 31.8% correct, so these reads are left unplaced. Only 11.5% of the unplaced reads of haplotype 1 lie in windows that the other haplotypes cover over less than a quarter of their length, so the sequence is not specific to that haplotype.
 
 | Truth haplotype | Reads (thousands) | Correct (%) | In the bin of another haplotype (%) | Unplaced (%) |
 |:--|--:|--:|--:|--:|
@@ -316,7 +318,7 @@ The first three rows are counts of reads and the last four are percentages of al
 | 40 | 30 | _[pending] tbd_ | 93.1 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
 | 40 | 120 | _[pending] tbd_ | 93.0 | _[pending] tbd_ | _[pending] tbd_ | _[pending] tbd_ |
 
-Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperature steps in the geometric schedule. Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $\ast$ is the setting used for every other result in this paper. _[pending] [Cells marked tbd are still running; M. acuminata is complete.]_ Source: stratify/logs_v7hyb_anneal_&lt;genome&gt;.log.
+Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperatures in the geometric schedule (Supplementary Section S1.6). Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $\ast$ is the setting used for every other result in this paper. _[pending] [Cells marked tbd are still running; M. acuminata is complete.]_ Source: stratify/logs_v7hyb_anneal_&lt;genome&gt;.log.
 
 <a id="table-s3"></a>
 
@@ -349,7 +351,7 @@ Read accuracy (%) over all truth-labelled reads. Restarts is the number of rando
 | PHap | Hi-C alignment | the alignment made for HapHiC on the same unitigs, reused |
 | PHap | Arguments | --chr_num C, --top_n K, single-haplotype read depth per genome (panel b) |
 | PHap | Other settings | the commands of its published pipeline document, which set mt2t --match_ratio_query to 0.2 where the built-in default is 0.1 |
-| PHap | ONT input | required by its interface; an empty file where the genome has no ONT reads, which leaves the long-read partition unchanged |
+| PHap | ONT input | required by its interface; an empty file where the genome has no Oxford Nanopore (ONT) reads, which leaves the long-read partition unchanged |
 | PHap | Output modes | two read lists per group, graded both ways (panel b) |
 | PHap | Configuration beyond this | the depth parameter was set per genome; no other setting was varied |
 | ALLHiC | Assembly input | the same unitig graph and the same filtered Hi-C alignment as HapHiC |
@@ -1167,7 +1169,23 @@ In panel a, labelled is the share of unitig graph length that received a haploty
 | *S. tuberosum* | 48 | 48 | 44 | 91.7% | 4 | 0.0% |
 | *H. maculatum* | 25 | 32 | 24 | 75.0% | 1 | 0.0% |
 
-Slots is $CK$, the number of distinct chromosome-haplotypes a perfect separation would claim exactly once. Groups with graded reads counts the output groups holding at least one truth-labelled read, which for ALLHiC is fewer than the number of groups it emits, given in Supplementary Table S5. An output group claims a chromosome-haplotype when that haplotype holds the largest share of the group's reads on that chromosome, among groups holding at least the stated share of the chromosome; Claims is the number of (group, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Claimed twice the number claimed by two or more groups, each of which means another haplotype went unclaimed. The two thresholds differ: at the 5% threshold GPhase recovers more chromosome-haplotypes than PolySplit-Auto on *S. tuberosum* and the same number on *H. maculatum*, while PolySplit-Auto recovers the same number at both thresholds on every genome; the main text reports the 10% column. In panels b and c the unit is a scaffold group of a final assembly rather than a read group: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 slots. Sources: stratify/HOMOLOGS_READ.txt, stratify/BIJECTION.txt and stratify/&lt;genome&gt;_bijection_detail.tsv.
+**(d) Recovered chromosome-haplotypes in the read assignment under the majority rule, and for the control with no Hi-C information**
+
+| Method | *O. viciifolia* | *M. acuminata* | *M. sativa* | *S. tuberosum* | *H. maculatum* | Total |
+|:--|--:|--:|--:|--:|--:|--:|
+| **Majority rule, threshold 10%** |  |  |  |  |  |  |
+| PolySplit-Auto | 28 | 33 | 32 | 39 | 29 | 161 |
+| C-Phasing | 28 | 30 | 32 | 36 | 28 | 154 |
+| HapHiC | 28 | 32 | 32 | 36 | 24 | 152 |
+| GPhase | 27 | 30 | 29 | 42 | 21 | 149 |
+| PHap | 19 | 32 | 28 | 35 | 17 | 131 |
+| ALLHiC | 0 | 0 | 0 | 7 | 0 | 7 |
+| **Control with no Hi-C information** |  |  |  |  |  |  |
+| Threshold 10% | 23 | 29 | 24 | _[pending] tbd_ | 23 | _[pending] tbd_ |
+| Majority rule, threshold 10% | 9 | 26 | 0 | _[pending] tbd_ | 13 | _[pending] tbd_ |
+| Slots | 28 | 33 | 32 | 48 | 32 | 173 |
+
+In panel d, under the majority rule a group claims a chromosome-haplotype only when that haplotype also holds more than half of the group's reads on that chromosome, and the control is the run of Table 3 of the main text in which the Hi-C contact table is replaced by random ligation. Slots is $CK$, the number of distinct chromosome-haplotypes a perfect separation would claim exactly once. Groups with graded reads counts the output groups holding at least one truth-labelled read, which for ALLHiC is fewer than the number of groups it emits, given in Supplementary Table S5. An output group claims a chromosome-haplotype when that haplotype holds the largest share of the group's reads on that chromosome, among groups holding at least the stated share of the chromosome; Claims is the number of (group, chromosome) pairs clearing that share, Recovered the number of distinct chromosome-haplotypes claimed, and Twice (Slot claimed twice in panels b and c) the number claimed by two or more groups, each of which means another haplotype went unclaimed. The two thresholds differ: at the 5% threshold GPhase recovers more chromosome-haplotypes than PolySplit-Auto on *S. tuberosum* and the same number on *H. maculatum*, while PolySplit-Auto recovers the same number at both thresholds on every genome; the main text reports the 10% column. In panels b and c the unit is a scaffold group of a final assembly rather than a read group: Bin is the haplotype bin, Group the scaffold group within it, Scaffolded the group's scaffolded length, and Dominant share the percentage of that length on the claimed chromosome-haplotype. Scaffolded bp unmapped is the share of scaffolded length whose contig is absent from the contig-to-truth map and was therefore not graded. *H. maculatum* produces 25 scaffold groups for 32 slots. Sources: stratify/HOMOLOGS_READ.txt, stratify/BIJECTION.txt and stratify/&lt;genome&gt;_bijection_detail.tsv.
 
 <a id="table-s10"></a>
 
@@ -1325,119 +1343,119 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 
 **O. viciifolia**
 
-| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability |
+| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | accuracy (%) | 99.8 | 99.8 | 99.8 | 100.0 | 99.9 | 99.8 | 99.8 | 98.8 | 99.8 | 0.525 |
+| 1 | accuracy (%) | 99.8 | 99.8 | 99.8 | 100.0 | 99.9 | 99.8 | 99.8 | 98.8 | 99.8 | 52.5 |
 |  | reads (1000s) | 923 | 100 | 85 | 187 | 295 | 184 | 41 | 21 | 10 |  |
-| 2 | accuracy (%) | 98.8 | 99.1 | 99.1 | 99.4 | 98.5 | 98.8 | 97.0 | 93.2 | 99.4 | 0.539 |
+| 2 | accuracy (%) | 98.8 | 99.1 | 99.1 | 99.4 | 98.5 | 98.8 | 97.0 | 93.2 | 99.4 | 53.9 |
 |  | reads (1000s) | 1,081 | 137 | 115 | 239 | 338 | 179 | 32 | 17 | 24 |  |
-| 3 | accuracy (%) | 99.5 | 99.6 | 99.8 | 99.9 | 99.6 | 99.8 | 95.4 | 94.7 | 98.1 | 0.487 |
+| 3 | accuracy (%) | 99.5 | 99.6 | 99.8 | 99.9 | 99.6 | 99.8 | 95.4 | 94.7 | 98.1 | 48.7 |
 |  | reads (1000s) | 823 | 198 | 111 | 186 | 186 | 95 | 19 | 10 | 18 |  |
-| 4 | accuracy (%) | 99.3 | 99.5 | 99.3 | 99.5 | 99.6 | 99.0 | 98.5 | 97.6 | 99.1 | 0.506 |
+| 4 | accuracy (%) | 99.3 | 99.5 | 99.3 | 99.5 | 99.6 | 99.0 | 98.5 | 97.6 | 99.1 | 50.6 |
 |  | reads (1000s) | 743 | 126 | 95 | 137 | 211 | 121 | 24 | 10 | 18 |  |
-| 5 | accuracy (%) | 98.1 | 99.6 | 97.3 | 98.1 | 97.9 | 99.7 | 97.0 | 89.8 | 100.0 | 0.541 |
+| 5 | accuracy (%) | 98.1 | 99.6 | 97.3 | 98.1 | 97.9 | 99.7 | 97.0 | 89.8 | 100.0 | 54.1 |
 |  | reads (1000s) | 691 | 122 | 89 | 141 | 185 | 95 | 16 | 27 | 16 |  |
-| 6 | accuracy (%) | 99.0 | 99.3 | 99.6 | 99.5 | 99.4 | 97.8 | 99.0 | 97.8 | 98.7 | 0.506 |
+| 6 | accuracy (%) | 99.0 | 99.3 | 99.6 | 99.5 | 99.4 | 97.8 | 99.0 | 97.8 | 98.7 | 50.6 |
 |  | reads (1000s) | 801 | 175 | 84 | 152 | 145 | 104 | 55 | 67 | 19 |  |
-| 7 | accuracy (%) | 99.4 | 99.8 | 99.9 | 99.4 | 99.6 | 99.4 | 99.2 | 93.4 | 99.9 | 0.514 |
+| 7 | accuracy (%) | 99.4 | 99.8 | 99.9 | 99.4 | 99.6 | 99.4 | 99.2 | 93.4 | 99.9 | 51.4 |
 |  | reads (1000s) | 937 | 120 | 99 | 207 | 271 | 166 | 40 | 28 | 6 |  |
 
 **M. acuminata**
 
-| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability |
+| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | accuracy (%) | 99.7 | 99.7 | 99.8 | 99.8 | 99.6 | 99.8 | 100.0 | - | 99.9 | 0.686 |
+| 1 | accuracy (%) | 99.7 | 99.7 | 99.8 | 99.8 | 99.6 | 99.8 | 100.0 | - | 99.9 | 68.6 |
 |  | reads (1000s) | 502 | 66 | 49 | 80 | 203 | 84 | 1 | - | 18 |  |
-| 2 | accuracy (%) | 91.6 | 99.9 | 99.9 | 99.3 | 92.4 | 95.1 | 58.1 | 22.0 | 100.0 | 0.733 |
+| 2 | accuracy (%) | 91.6 | 99.9 | 99.9 | 99.3 | 92.4 | 95.1 | 58.1 | 22.0 | 100.0 | 73.3 |
 |  | reads (1000s) | 400 | 57 | 45 | 75 | 135 | 63 | 1 | 24 | 0 |  |
-| 3 | accuracy (%) | 95.7 | 99.9 | 99.9 | 99.9 | 98.7 | 99.7 | 60.5 | 35.1 | 99.8 | 0.758 |
+| 3 | accuracy (%) | 95.7 | 99.9 | 99.9 | 99.9 | 98.7 | 99.7 | 60.5 | 35.1 | 99.8 | 75.8 |
 |  | reads (1000s) | 501 | 56 | 43 | 67 | 196 | 101 | 14 | 20 | 3 |  |
-| 4 | accuracy (%) | 99.4 | 99.9 | 99.5 | 99.8 | 99.3 | 99.1 | 99.9 | 89.0 | 99.5 | 0.785 |
+| 4 | accuracy (%) | 99.4 | 99.9 | 99.5 | 99.8 | 99.3 | 99.1 | 99.9 | 89.0 | 99.5 | 78.5 |
 |  | reads (1000s) | 588 | 38 | 38 | 92 | 248 | 154 | 4 | 0 | 13 |  |
-| 5 | accuracy (%) | 90.5 | 99.9 | 99.9 | 97.2 | 82.8 | 90.8 | 97.0 | 38.2 | 94.4 | 0.745 |
+| 5 | accuracy (%) | 90.5 | 99.9 | 99.9 | 97.2 | 82.8 | 90.8 | 97.0 | 38.2 | 94.4 | 74.5 |
 |  | reads (1000s) | 518 | 43 | 37 | 67 | 111 | 177 | 62 | 16 | 5 |  |
-| 6 | accuracy (%) | 99.8 | 99.9 | 99.6 | 100.0 | 99.8 | 99.6 | 99.9 | 97.8 | 100.0 | 0.814 |
+| 6 | accuracy (%) | 99.8 | 99.9 | 99.6 | 100.0 | 99.8 | 99.6 | 99.9 | 97.8 | 100.0 | 81.4 |
 |  | reads (1000s) | 563 | 31 | 35 | 93 | 270 | 130 | 1 | 0 | 3 |  |
-| 7 | accuracy (%) | 88.0 | 74.8 | 69.6 | 75.8 | 86.8 | 94.9 | 99.1 | 85.1 | 100.0 | 0.776 |
+| 7 | accuracy (%) | 88.0 | 74.8 | 69.6 | 75.8 | 86.8 | 94.9 | 99.1 | 85.1 | 100.0 | 77.6 |
 |  | reads (1000s) | 509 | 41 | 23 | 47 | 186 | 117 | 84 | 6 | 4 |  |
-| 8 | accuracy (%) | 99.8 | 99.9 | 99.7 | 99.9 | 99.7 | 99.9 | 100.0 | - | 99.9 | 0.720 |
+| 8 | accuracy (%) | 99.8 | 99.9 | 99.7 | 99.9 | 99.7 | 99.9 | 100.0 | - | 99.9 | 72.0 |
 |  | reads (1000s) | 652 | 103 | 79 | 100 | 240 | 116 | 1 | - | 13 |  |
-| 9 | accuracy (%) | 82.9 | 99.8 | 99.9 | 91.5 | 61.2 | 74.2 | 88.1 | 94.9 | 99.9 | 0.783 |
+| 9 | accuracy (%) | 82.9 | 99.8 | 99.9 | 91.5 | 61.2 | 74.2 | 88.1 | 94.9 | 99.9 | 78.3 |
 |  | reads (1000s) | 575 | 43 | 34 | 62 | 124 | 129 | 38 | 142 | 2 |  |
-| 10 | accuracy (%) | 82.8 | 99.1 | 100.0 | 95.3 | 83.0 | 59.9 | 67.7 | 50.0 | 100.0 | 0.728 |
+| 10 | accuracy (%) | 82.8 | 99.1 | 100.0 | 95.3 | 83.0 | 59.9 | 67.7 | 50.0 | 100.0 | 72.8 |
 |  | reads (1000s) | 415 | 51 | 44 | 76 | 141 | 73 | 6 | 24 | 0 |  |
-| 11 | accuracy (%) | 83.3 | 71.8 | 79.7 | 93.7 | 79.2 | 80.5 | 89.2 | 87.7 | 99.9 | 0.775 |
+| 11 | accuracy (%) | 83.3 | 71.8 | 79.7 | 93.7 | 79.2 | 80.5 | 89.2 | 87.7 | 99.9 | 77.5 |
 |  | reads (1000s) | 347 | 25 | 17 | 50 | 116 | 51 | 27 | 59 | 1 |  |
 
 **M. sativa**
 
-| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability |
+| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | accuracy (%) | 85.6 | 87.3 | 89.3 | 85.9 | 90.2 | 87.6 | 77.7 | 71.8 | 68.3 | 0.602 |
+| 1 | accuracy (%) | 85.6 | 87.3 | 89.3 | 85.9 | 90.2 | 87.6 | 77.7 | 71.8 | 68.3 | 60.2 |
 |  | reads (1000s) | 555 | 23 | 20 | 46 | 125 | 215 | 105 | 20 | 1 |  |
-| 2 | accuracy (%) | 81.6 | 73.4 | 88.2 | 86.0 | 86.0 | 82.2 | 75.4 | 69.2 | 50.9 | 0.585 |
+| 2 | accuracy (%) | 81.6 | 73.4 | 88.2 | 86.0 | 86.0 | 82.2 | 75.4 | 69.2 | 50.9 | 58.5 |
 |  | reads (1000s) | 497 | 25 | 19 | 41 | 115 | 198 | 81 | 16 | 1 |  |
-| 3 | accuracy (%) | 81.6 | 88.1 | 92.0 | 89.1 | 90.0 | 82.5 | 64.9 | 62.6 | 78.3 | 0.561 |
+| 3 | accuracy (%) | 81.6 | 88.1 | 92.0 | 89.1 | 90.0 | 82.5 | 64.9 | 62.6 | 78.3 | 56.1 |
 |  | reads (1000s) | 634 | 52 | 31 | 72 | 133 | 201 | 109 | 34 | 2 |  |
-| 4 | accuracy (%) | 75.6 | 79.7 | 87.8 | 88.9 | 85.6 | 75.5 | 59.4 | 45.4 | 36.3 | 0.568 |
+| 4 | accuracy (%) | 75.6 | 79.7 | 87.8 | 88.9 | 85.6 | 75.5 | 59.4 | 45.4 | 36.3 | 56.8 |
 |  | reads (1000s) | 588 | 36 | 26 | 55 | 129 | 216 | 93 | 30 | 2 |  |
-| 5 | accuracy (%) | 87.4 | 84.8 | 88.6 | 92.2 | 92.0 | 89.1 | 80.6 | 55.5 | 70.1 | 0.574 |
+| 5 | accuracy (%) | 87.4 | 84.8 | 88.6 | 92.2 | 92.0 | 89.1 | 80.6 | 55.5 | 70.1 | 57.4 |
 |  | reads (1000s) | 516 | 24 | 18 | 52 | 127 | 198 | 77 | 18 | 2 |  |
-| 6 | accuracy (%) | 89.4 | 87.9 | 91.7 | 89.2 | 89.3 | 91.1 | 86.6 | 75.5 | 89.3 | 0.434 |
+| 6 | accuracy (%) | 89.4 | 87.9 | 91.7 | 89.2 | 89.3 | 91.1 | 86.6 | 75.5 | 89.3 | 43.4 |
 |  | reads (1000s) | 579 | 89 | 62 | 96 | 157 | 131 | 35 | 8 | 2 |  |
-| 7 | accuracy (%) | 81.1 | 87.0 | 87.1 | 91.9 | 88.5 | 81.1 | 61.9 | 56.0 | 61.9 | 0.526 |
+| 7 | accuracy (%) | 81.1 | 87.0 | 87.1 | 91.9 | 88.5 | 81.1 | 61.9 | 56.0 | 61.9 | 52.6 |
 |  | reads (1000s) | 597 | 53 | 39 | 72 | 141 | 176 | 88 | 28 | 1 |  |
-| 8 | accuracy (%) | 73.7 | 76.2 | 79.8 | 82.3 | 84.7 | 76.6 | 51.0 | 37.5 | 36.7 | 0.550 |
+| 8 | accuracy (%) | 73.7 | 76.2 | 79.8 | 82.3 | 84.7 | 76.6 | 51.0 | 37.5 | 36.7 | 55.0 |
 |  | reads (1000s) | 538 | 33 | 29 | 57 | 116 | 201 | 81 | 20 | 1 |  |
 
 **S. tuberosum**
 
-| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability |
+| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | accuracy (%) | 70.4 | 81.6 | 66.8 | 51.5 | 70.8 | 76.4 | 76.5 | 58.0 | 94.4 | 0.615 |
+| 1 | accuracy (%) | 70.4 | 81.6 | 66.8 | 51.5 | 70.8 | 76.4 | 76.5 | 58.0 | 94.4 | 61.5 |
 |  | reads (1000s) | 330 | 85 | 40 | 64 | 59 | 56 | 15 | 9 | 3 |  |
-| 2 | accuracy (%) | 58.2 | 77.8 | 82.1 | 45.6 | 58.8 | 36.9 | 33.9 | 27.2 | 94.7 | 0.565 |
+| 2 | accuracy (%) | 58.2 | 77.8 | 82.1 | 45.6 | 58.8 | 36.9 | 33.9 | 27.2 | 94.7 | 56.5 |
 |  | reads (1000s) | 197 | 51 | 22 | 66 | 26 | 22 | 4 | 4 | 0 |  |
-| 3 | accuracy (%) | 61.5 | 56.4 | 59.3 | 65.0 | 63.8 | 68.8 | 65.6 | 38.5 | 30.5 | 0.684 |
+| 3 | accuracy (%) | 61.5 | 56.4 | 59.3 | 65.0 | 63.8 | 68.8 | 65.6 | 38.5 | 30.5 | 68.4 |
 |  | reads (1000s) | 128 | 4 | 9 | 30 | 36 | 27 | 8 | 7 | 7 |  |
-| 4 | accuracy (%) | 76.7 | 82.9 | 74.5 | 81.9 | 83.2 | 73.1 | 77.1 | 40.4 | 78.1 | 0.695 |
+| 4 | accuracy (%) | 76.7 | 82.9 | 74.5 | 81.9 | 83.2 | 73.1 | 77.1 | 40.4 | 78.1 | 69.5 |
 |  | reads (1000s) | 93 | 9 | 11 | 20 | 26 | 14 | 5 | 7 | 1 |  |
-| 5 | accuracy (%) | 86.4 | 86.4 | 88.9 | 88.1 | 85.9 | 87.9 | 78.3 | 53.5 | 86.3 | 0.665 |
+| 5 | accuracy (%) | 86.4 | 86.4 | 88.9 | 88.1 | 85.9 | 87.9 | 78.3 | 53.5 | 86.3 | 66.5 |
 |  | reads (1000s) | 102 | 36 | 19 | 23 | 12 | 7 | 1 | 2 | 2 |  |
-| 6 | accuracy (%) | 79.3 | 68.9 | 89.8 | 73.5 | 89.6 | 93.5 | 94.1 | 70.3 | 26.5 | 0.668 |
+| 6 | accuracy (%) | 79.3 | 68.9 | 89.8 | 73.5 | 89.6 | 93.5 | 94.1 | 70.3 | 26.5 | 66.8 |
 |  | reads (1000s) | 257 | 15 | 17 | 66 | 45 | 48 | 36 | 7 | 24 |  |
-| 7 | accuracy (%) | 76.9 | 82.2 | 77.3 | 69.7 | 77.8 | 87.5 | 71.3 | 52.4 | 41.9 | 0.746 |
+| 7 | accuracy (%) | 76.9 | 82.2 | 77.3 | 69.7 | 77.8 | 87.5 | 71.3 | 52.4 | 41.9 | 74.6 |
 |  | reads (1000s) | 171 | 6 | 12 | 34 | 51 | 45 | 14 | 5 | 3 |  |
-| 8 | accuracy (%) | 75.6 | 75.2 | 74.2 | 77.2 | 74.5 | 80.2 | 90.6 | 42.4 | 74.3 | 0.567 |
+| 8 | accuracy (%) | 75.6 | 75.2 | 74.2 | 77.2 | 74.5 | 80.2 | 90.6 | 42.4 | 74.3 | 56.7 |
 |  | reads (1000s) | 178 | 52 | 31 | 38 | 30 | 17 | 6 | 4 | 1 |  |
-| 9 | accuracy (%) | 82.2 | 73.6 | 84.6 | 89.0 | 85.8 | 79.8 | 85.0 | 76.3 | 57.6 | 0.714 |
+| 9 | accuracy (%) | 82.2 | 73.6 | 84.6 | 89.0 | 85.8 | 79.8 | 85.0 | 76.3 | 57.6 | 71.4 |
 |  | reads (1000s) | 250 | 19 | 19 | 36 | 61 | 88 | 9 | 15 | 3 |  |
-| 10 | accuracy (%) | 73.8 | 77.7 | 85.2 | 84.1 | 81.6 | 60.7 | 80.6 | 41.4 | 12.5 | 0.738 |
+| 10 | accuracy (%) | 73.8 | 77.7 | 85.2 | 84.1 | 81.6 | 60.7 | 80.6 | 41.4 | 12.5 | 73.8 |
 |  | reads (1000s) | 76 | 4 | 11 | 20 | 15 | 14 | 3 | 8 | 1 |  |
-| 11 | accuracy (%) | 75.0 | 77.5 | 66.3 | 77.5 | 79.9 | 84.8 | 82.4 | 55.0 | 30.0 | 0.597 |
+| 11 | accuracy (%) | 75.0 | 77.5 | 66.3 | 77.5 | 79.9 | 84.8 | 82.4 | 55.0 | 30.0 | 59.7 |
 |  | reads (1000s) | 167 | 50 | 43 | 29 | 22 | 15 | 4 | 2 | 2 |  |
-| 12 | accuracy (%) | 78.8 | 54.6 | 95.8 | 90.6 | 94.9 | 94.6 | 98.2 | 58.9 | 85.1 | 0.615 |
+| 12 | accuracy (%) | 78.8 | 54.6 | 95.8 | 90.6 | 94.9 | 94.6 | 98.2 | 58.9 | 85.1 | 61.5 |
 |  | reads (1000s) | 292 | 112 | 25 | 33 | 58 | 55 | 6 | 2 | 2 |  |
 
 **H. maculatum**
 
-| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability |
+| Chromosome | Quantity | All windows | Identity (%) to the nearest other haplotype $<$95 | Identity (%) to the nearest other haplotype 95–96 | Identity (%) to the nearest other haplotype 96–97 | Identity (%) to the nearest other haplotype 97–98 | Identity (%) to the nearest other haplotype 98–99 | Identity (%) to the nearest other haplotype 99–99.5 | Identity (%) to the nearest other haplotype 99.5–100 | No alignment | Mean alignability (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | accuracy (%) | 60.6 | 55.1 | 89.3 | 87.1 | 24.4 | 49.8 | 54.8 | 53.8 | 99.5 | 0.597 |
+| 1 | accuracy (%) | 60.6 | 55.1 | 89.3 | 87.1 | 24.4 | 49.8 | 54.8 | 53.8 | 99.5 | 59.7 |
 |  | reads (1000s) | 398 | 98 | 48 | 30 | 37 | 53 | 53 | 55 | 24 |  |
-| 2 | accuracy (%) | 53.0 | 32.1 | 49.1 | 26.1 | 50.2 | 98.1 | 98.8 | 99.4 | 76.0 | 0.601 |
+| 2 | accuracy (%) | 53.0 | 32.1 | 49.1 | 26.1 | 50.2 | 98.1 | 98.8 | 99.4 | 76.0 | 60.1 |
 |  | reads (1000s) | 510 | 257 | 69 | 24 | 17 | 26 | 40 | 67 | 9 |  |
-| 3 | accuracy (%) | 70.4 | 91.5 | 93.2 | 84.9 | 60.0 | 60.2 | 60.4 | 71.4 | 36.5 | 0.664 |
+| 3 | accuracy (%) | 70.4 | 91.5 | 93.2 | 84.9 | 60.0 | 60.2 | 60.4 | 71.4 | 36.5 | 66.4 |
 |  | reads (1000s) | 535 | 69 | 62 | 24 | 33 | 148 | 134 | 63 | 2 |  |
-| 4 | accuracy (%) | 74.8 | 70.5 | 96.7 | 44.5 | 82.1 | 66.0 | 82.2 | 88.0 | 98.2 | 0.636 |
+| 4 | accuracy (%) | 74.8 | 70.5 | 96.7 | 44.5 | 82.1 | 66.0 | 82.2 | 88.0 | 98.2 | 63.6 |
 |  | reads (1000s) | 453 | 118 | 68 | 60 | 20 | 65 | 59 | 61 | 1 |  |
-| 5 | accuracy (%) | 80.5 | 86.5 | 89.7 | 89.8 | 81.6 | 74.2 | 74.2 | 66.8 | 100.0 | 0.693 |
+| 5 | accuracy (%) | 80.5 | 86.5 | 89.7 | 89.8 | 81.6 | 74.2 | 74.2 | 66.8 | 100.0 | 69.3 |
 |  | reads (1000s) | 339 | 70 | 60 | 27 | 17 | 60 | 75 | 29 | 0 |  |
-| 6 | accuracy (%) | 83.3 | 97.2 | 93.6 | 87.6 | 86.4 | 76.6 | 68.7 | 90.4 | 96.7 | 0.719 |
+| 6 | accuracy (%) | 83.3 | 97.2 | 93.6 | 87.6 | 86.4 | 76.6 | 68.7 | 90.4 | 96.7 | 71.9 |
 |  | reads (1000s) | 347 | 40 | 42 | 22 | 18 | 78 | 77 | 67 | 3 |  |
-| 7 | accuracy (%) | 65.8 | 90.1 | 76.9 | 83.6 | 59.2 | 47.4 | 53.6 | 59.6 | 96.1 | 0.633 |
+| 7 | accuracy (%) | 65.8 | 90.1 | 76.9 | 83.6 | 59.2 | 47.4 | 53.6 | 59.6 | 96.1 | 63.3 |
 |  | reads (1000s) | 344 | 50 | 63 | 29 | 18 | 68 | 67 | 46 | 2 |  |
-| 8 | accuracy (%) | 71.5 | 85.1 | 62.8 | 82.2 | 63.2 | 63.2 | 77.3 | 66.3 | 99.9 | 0.712 |
+| 8 | accuracy (%) | 71.5 | 85.1 | 62.8 | 82.2 | 63.2 | 63.2 | 77.3 | 66.3 | 99.9 | 71.2 |
 |  | reads (1000s) | 381 | 53 | 57 | 28 | 29 | 74 | 94 | 46 | 1 |  |
 
 **(c) Read accuracy by alignability of the window**
@@ -1564,7 +1582,7 @@ On *H. maculatum*, haplotype 1 is the divergent copy of each chromosome; haploty
 | 95–100 | accuracy (%) | 77.2 | 86.0 | 85.3 | 58.4 | 56.6 | 69.0 | 70.3 | 69.8 |
 |  | reads (1000s) | 23 | 15 | 13 | 8 | 38 | 42 | 20 | 159 |
 
-**(f) The near-identical bin measured inside its own alignability band**
+**(f) The near-identical stratum measured inside its own alignability band**
 
 | Genome | 0–25 | 25–50 | 50–75 | 75–95 | 95–100 |
 |:--|--:|--:|--:|--:|--:|
@@ -1574,7 +1592,7 @@ On *H. maculatum*, haplotype 1 is the divergent copy of each chromosome; haploty
 | *S. tuberosum* | thin | thin | thin | −21.5 | −23.5 |
 | *H. maculatum* | thin | +23.2 | +8.3 | +4.8 | thin |
 
-Each long read is placed in the 100 kb window of its own truth haplotype that contains its alignment midpoint. A window's identity is the identity to the haplotype that covers most of that window, measured as $1-\mathtt{de}$ from the minimap2 alignment, and a window has no alignment when no other haplotype of the same chromosome aligns to it at all. Accuracy is the share of a stratum's reads placed in the bin matched to their truth haplotype. In panel a the within-chromosome difference is the read-weighted mean, over chromosomes, of the stratum's accuracy minus that chromosome's own accuracy, and the within-chromosome accuracy is that difference added to the genome's accuracy over all graded reads, so it is measured against each chromosome's own accuracy and the accuracy column against the genome mean. Alignability is the share of a window that the alignments of the other haplotypes of the same chromosome cover, averaged over those haplotypes; the strata of panel c are a window's own value and panel b gives the read-weighted mean, over that chromosome's graded reads, of the alignability of the window each read falls in. In panel d haplotype 1 of chromosome 1 is the target and the other haplotypes of that chromosome are the queries of one minimap2 run per chromosome and haplotype; blocks, block lengths and mean identity are over the alignment blocks whose query is haplotype 2. Chance accuracy is 25.0% at $K=4$ and 33.3% at $K=3$. Panels e and f cross the two strata, so a cell holds only the reads that are both in that identity stratum and in that alignability band. The Band column of panel e is that band over the windows carrying an identity, so it excludes the windows with no alignment that panel a counts in its own row and panel c counts in its 0-25 stratum. Panel f gives the read-weighted mean, over chromosomes, of the cell's accuracy minus that chromosome's accuracy in the same band, so chromosome-level failures and alignability are both held fixed; a cell is reported as thin when fewer than 20,000 reads contribute. Sources: stratify/metrics_v7hyb/&lt;genome&gt;_stratify.txt, &lt;genome&gt;_perchrom.txt and &lt;genome&gt;_cross.txt, and tables/hap1_vs_hap2_chr1.txt.
+Graded reads are the truth-labelled reads. Each long read is placed in the 100 kb window of its own truth haplotype that contains its alignment midpoint. A window's identity is the identity to the haplotype that covers most of that window, measured as $1-\mathtt{de}$ from the minimap2 alignment, and a window has no alignment when no other haplotype of the same chromosome aligns to it at all. Accuracy is the share of a stratum's reads placed in the bin matched to their truth haplotype. In panel a the within-chromosome difference is the read-weighted mean, over chromosomes, of the stratum's accuracy minus that chromosome's own accuracy, and the within-chromosome accuracy is that difference added to the genome's accuracy over all graded reads, so it is measured against each chromosome's own accuracy and the accuracy column against the genome mean. Alignability is the share of a window that the alignments of the other haplotypes of the same chromosome cover, averaged over those haplotypes; the strata of panel c are a window's own value and panel b gives the read-weighted mean, over that chromosome's graded reads, of the alignability of the window each read falls in. In panel d haplotype 1 of chromosome 1 is the target and the other haplotypes of that chromosome are the queries of one minimap2 run per chromosome and haplotype; blocks, block lengths and mean identity are over the alignment blocks whose query is haplotype 2. Chance accuracy is 25.0% at $K=4$ and 33.3% at $K=3$. Panels e and f cross the two strata, so a cell holds only the reads that are both in that identity stratum and in that alignability band. The Band column of panel e is that band over the windows carrying an identity, so it excludes the windows with no alignment that panel a counts in its own row and panel c counts in its 0–25 stratum. Panel f gives the read-weighted mean, over chromosomes, of the cell's accuracy minus that chromosome's accuracy in the same band, so chromosome-level failures and alignability are both held fixed; a cell is reported as thin when fewer than 20,000 reads contribute. Sources: stratify/metrics_v7hyb/&lt;genome&gt;_stratify.txt, &lt;genome&gt;_perchrom.txt and &lt;genome&gt;_cross.txt, and tables/hap1_vs_hap2_chr1.txt.
 
 <a id="table-s12"></a>
 
@@ -1614,7 +1632,7 @@ Each long read is placed in the 100 kb window of its own truth haplotype that co
 | Collapsed blocks placed | 864 |
 | Reads added by placing them | 716,209 |
 
-AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $K$, ploidy; $C$, chromosome number; N50, length-weighted median read length. Single-haplotype read depth is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $\lambda$ is the weight of the cannot-link evidence. Sources: final_\allowbreak benchmark/\allowbreak READ_\allowbreak STATS.tsv, albvr2/\allowbreak logs/\allowbreak pipeline.log, albvr2/\allowbreak work_\allowbreak pipeline/\allowbreak log_\allowbreak cg.txt, albvr2/\allowbreak work_\allowbreak pipeline/\allowbreak depth_\allowbreak fit.log and albvr2/\allowbreak work_\allowbreak uniform/\allowbreak albvr2.\allowbreak u.bp.\allowbreak p_\allowbreak ctg.gfa, collected in tables/\allowbreak albvr2_\allowbreak facts.txt.
+AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $K$, ploidy; $C$, chromosome number; N50, length-weighted median read length. Single-haplotype read depth is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $\lambda$ is the weight of the cannot-link evidence. Sources: final_\allowbreak benchmark/\allowbreak READ_\allowbreak STATS.tsv, albvr2/\allowbreak logs/\allowbreak pipeline.log, albvr2/\allowbreak work_\allowbreak pipeline/\allowbreak log_\allowbreak cg.txt, albvr2/\allowbreak work_\allowbreak pipeline/\allowbreak depth_\allowbreak fit.log and albvr2/\allowbreak work_\allowbreak uniform/\allowbreak albvr2.\allowbreak u.bp.\allowbreak p_\allowbreak ctg.gfa, collected in tables/\allowbreak albvr2_\allowbreak facts.txt. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 <a id="table-s13"></a>
 
@@ -1638,11 +1656,11 @@ AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye
 | 3 | 8 | 67.0 | 8 | 99.5 |
 | 4 | 8 | 75.7 | 8 | 99.5 |
 
-Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the best result of a sweep over inflation 3.0 to 20.0 in steps of 0.5. Sources: the scaffold statistics of the seeded and the de novo scaffolding runs, and the compleasm log and the Merqury quality value of each bin.
+Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the best result of a sweep over inflation 3.0 to 20.0 in steps of 0.5. Sources: the scaffold statistics of the seeded and the de novo scaffolding runs, and the compleasm log and the Merqury quality value of each bin. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 <a id="table-s14"></a>
 
-### Supplementary Table S14. 5-methylcytosine as a third kind of evidence, tested on *O. viciifolia*, *H. maculatum* and AlBVR2.
+### Supplementary Table S14. 5-methylcytosine (5mC) as a third kind of evidence, tested on *O. viciifolia*, *H. maculatum* and AlBVR2.
 
 **(a) Read accuracy (%) over the annealing solutions of each arm**
 
@@ -1713,7 +1731,7 @@ Bin is the haplotype bin, in the order the method emits them. Groups is the numb
 | No coupling, two different streams | 86.0 | 90.9 |
 | Streams where 5mC coupling is the closer arm to no coupling | 3 of 11 | 6 of 11 |
 
-Read accuracy is the share of all truth-labelled reads placed in the bin matched to their truth haplotype. Each arm is eleven annealing solutions of the same chromosome groups, differing only in the random number stream; the coupled arm adds the term $\nu P$ to the energy, and each shuffled arm redistributes the same 692 coupling values over randomly chosen pairs of paths, keeping their number, their magnitudes and $\nu$. Selected is the read accuracy of the one solution the truth-free criterion returns for that arm. Panel b is keyed by that stream, so a column is one pair of runs that differ only in the coupling, and its last row is the coupled arm minus the no-coupling arm at the same stream. In panel c a read changes haplotype when the haplotype its bin was matched to by the per-chromosome matching differs between two runs, so relabelling the bins does not count as a change; the coupling figure is the mean over the eleven random number streams run in both arms and the seed figure is the mean over the fifty-five pairs of no-coupling solutions, with the ranges in brackets. The released code leaves $\nu$ at zero and no other result in this paper used the coupling. Sources: sainfoin_4x/run/grade_meth/eval_arm_&lt;run&gt;.txt, sainfoin_4x/run/grade_meth/select_ctl&lt;K&gt;.txt, sainfoin_4x/run/Mloc_P.npy, sainfoin_4x/run/Mloc_R.npy and sainfoin_4x/run/Mloc_nu.txt, collected in tables/meth_test.txt. Panel d is a different test and a different genome: it asks only whether the evidence is present, by comparing the methylation levels of two paths at the sites they share and measuring how well that separates pairs the pipeline gave the same label from pairs it gave different labels, against a null that permutes the labels. It uses the pipeline's own labels and no truth, and both of its thresholds are the median of their own distribution. Source: final_benchmark/hypericum/meth_ablation/meth_report.txt, collected in tables/meth_gate_hypericum.txt. Panel e applies the test of panel d and then the coupling of panels a to c to AlBVR2, which has no truth assembly, with 5mC called on nanopore reads. Two solutions are compared within each chromosome group, where the bin numbers of one are matched to those of the other: reads in the same bin is the share of reads on paths given matching bins, and contact-weighted pairs is the share of Hi-C contact between pairs of paths that both solutions place together or both place apart. Same-stream rows are means over the eleven random number streams and the last agreement row is the mean over the fifty-five pairs of no-coupling solutions. Sources: final_benchmark/albvr2/meth_ablation/gate_v7hyb_labels.txt, couple_report_within_group.txt and seed_agreement.txt.
+Read accuracy is the share of all truth-labelled reads placed in the bin matched to their truth haplotype. Each arm is eleven annealing solutions of the same chromosome groups, differing only in the random number stream; the coupled arm adds the term $\nu P$ to the energy, and each shuffled arm redistributes the same 692 coupling values over randomly chosen pairs of paths, keeping their number, their magnitudes and $\nu$. Selected is the read accuracy of the one solution the truth-free criterion returns for that arm. Panel b is keyed by that stream, so a column is one pair of runs that differ only in the coupling, and its last row is the coupled arm minus the no-coupling arm at the same stream. In panel c a read changes haplotype when the haplotype its bin was matched to by the per-chromosome matching differs between two runs, so relabelling the bins does not count as a change; the coupling figure is the mean over the eleven random number streams run in both arms and the seed figure is the mean over the fifty-five pairs of no-coupling solutions, with the ranges in brackets. The released code leaves $\nu$ at zero and no other result in this paper used the coupling. Sources: sainfoin_4x/run/grade_meth/eval_arm_&lt;run&gt;.txt, sainfoin_4x/run/grade_meth/select_ctl&lt;K&gt;.txt, sainfoin_4x/run/Mloc_P.npy, sainfoin_4x/run/Mloc_R.npy and sainfoin_4x/run/Mloc_nu.txt, collected in tables/meth_test.txt. Panel d is a different test and a different genome: it asks only whether the evidence is present, by comparing the methylation levels of two paths at the sites they share and measuring how well that separates pairs the pipeline gave the same label from pairs it gave different labels, against a null that permutes the labels. It uses the pipeline's own labels and no truth, and both of its thresholds are the median of their own distribution. Source: final_benchmark/hypericum/meth_ablation/meth_report.txt, collected in tables/meth_gate_hypericum.txt. Panel e applies the test of panel d and then the coupling of panels a to c to AlBVR2, which has no truth assembly, with 5mC called on nanopore reads. Two solutions are compared within each chromosome group, where the bin numbers of one are matched to those of the other: reads in the same bin is the share of reads on paths given matching bins, and contact-weighted pairs is the share of Hi-C contact between pairs of paths that both solutions place together or both place apart. Same-stream rows are means over the eleven random number streams and the last agreement row is the mean over the fifty-five pairs of no-coupling solutions. Sources: final_benchmark/albvr2/meth_ablation/gate_v7hyb_labels.txt, couple_report_within_group.txt and seed_agreement.txt. _[pending] [From an earlier version of the pipeline; see Supplementary Section S1.13.]_
 
 ![FigS1_identity_hypericum](supplementary/figures/FigS1_identity_hypericum.png)
 
@@ -1721,29 +1739,30 @@ Read accuracy is the share of all truth-labelled reads placed in the bin matched
 
 Read accuracy (%) of the truth-labelled reads in each identity stratum, where a read's identity is that of the 100 kb window of its truth haplotype containing its alignment midpoint, measured against the nearest other haplotype of the same chromosome. Chromosome 5 is resolved, at 80.5% accuracy over the whole chromosome, and chromosome 2 is not, at 53.0%. The dotted line marks random assignment at $K=4$. The values are those of Supplementary Table S11b, which also gives the number of reads in each stratum. Source: figures/make_figS1_identity.py.
 
+![FigS2_albvr2_contact_maps](supplementary/figures/FigS2_albvr2_contact_maps.png)
+
 **Supplementary Figure S2. Hi-C contact maps of the four AlBVR2 haplotype bins.**
 
-![FigS1-albvr2-contact-maps](supplementary/figures/FigS1-albvr2-contact-maps.png)
-
-Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. Axes are position along the eight scaffold groups in Mb, grey lines mark the boundaries between groups, and colour is the Knight-Ruiz normalised contact count in 1 Mb bins, on the scale of that panel's own colour bar. Source: the contact maps drawn by HapHiC for the seeded scaffolds of each bin.
+Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. Axes are position along the eight scaffold groups in Mb, grey lines mark the boundaries between groups, and colour is the Knight-Ruiz (KR) normalised contact count in 1 Mb bins, on the scale of that panel's own colour bar. Source: the contact maps drawn by HapHiC for the seeded scaffolds of each bin. _[pending] [From the AlBVR2 run of an earlier version of the pipeline; to be replaced when AlBVR2 is rerun with the current steps.]_
 
 ## References
 
-- Cheng, Haoyu, Concepcion, Gregory T., Feng, Xiaowen, Zhang, Haowen, Li, Heng (2021). Haplotype-resolved de novo assembly using phased assembly graphs with hifiasm. *Nature Methods* 18:170-175. https://doi.org/10.1038/s41592-020-01056-5
+- Cheng, Haoyu, Concepcion, Gregory T., Feng, Xiaowen, others (2021). Haplotype-resolved de novo assembly using phased assembly graphs with hifiasm. *Nature Methods* 18:170-175. https://doi.org/10.1038/s41592-020-01056-5
 - Li, Heng (2018). Minimap2: pairwise alignment for nucleotide sequences. *Bioinformatics* 34:3094-3100.
 - Hagberg, Aric A., Schult, Daniel A., Swart, Pieter J. (2008). Exploring network structure, dynamics, and function using NetworkX. *Proceedings of the 7th Python in Science Conference (SciPy 2008)* 11-15.
 - Reichardt, Jörg, Bornholdt, Stefan (2006). Statistical mechanics of community detection. *Physical Review E* 74:016110. https://doi.org/10.1103/PhysRevE.74.016110
 - Kirkpatrick, S., Gelatt, C. D., Vecchi, M. P. (1983). Optimization by simulated annealing. *Science* 220:671-680. https://doi.org/10.1126/science.220.4598.671
-- Metropolis, Nicholas, Rosenbluth, Arianna W., Rosenbluth, Marshall N., Teller, Augusta H., Teller, Edward (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics* 21:1087-1092. https://doi.org/10.1063/1.1699114
+- Metropolis, Nicholas, Rosenbluth, Arianna W., Rosenbluth, Marshall N., others (1953). Equation of state calculations by fast computing machines. *The Journal of Chemical Physics* 21:1087-1092. https://doi.org/10.1063/1.1699114
 - Besag, Julian (1986). On the statistical analysis of dirty pictures. *Journal of the Royal Statistical Society Series B* 48:259-279. https://doi.org/10.1111/j.2517-6161.1986.tb01412.x
 - Kernighan, B. W., Lin, S. (1970). An efficient heuristic procedure for partitioning graphs. *The Bell System Technical Journal* 49:291-307. https://doi.org/10.1002/j.1538-7305.1970.tb01770.x
-- Zeng, Xiaofei, Yi, Zili, Zhang, Xingtan, Du, Yuhui, Li, Yu, Zhou, Zhiqing, et al. (2024). Chromosome-level scaffolding of haplotype-resolved assemblies using Hi-C data without reference genomes. *Nature Plants* 10:1184-1200. https://doi.org/10.1038/s41477-024-01755-3
+- Zeng, Xiaofei, Yi, Zili, Zhang, Xingtan, others (2024). Chromosome-level scaffolding of haplotype-resolved assemblies using Hi-C data without reference genomes. *Nature Plants* 10:1184-1200. https://doi.org/10.1038/s41477-024-01755-3
 - Li, Heng (2013). Aligning sequence reads, clone sequences and assembly contigs with BWA-MEM. *arXiv preprint arXiv:1303.3997*.
 - Faust, Gregory G., Hall, Ira M. (2014). SAMBLASTER: fast duplicate marking and structural variant read extraction. *Bioinformatics* 30:2503-2505. https://doi.org/10.1093/bioinformatics/btu314
-- Manni, Mos\`e, Berkeley, Matthew R., Seppey, Mathieu, Sim\~ao, Felipe A., Zdobnov, Evgeny M. (2021). BUSCO update: novel and streamlined workflows along with broader and deeper phylogenetic coverage for scoring of eukaryotic, prokaryotic, and viral genomes. *Molecular Biology and Evolution* 38:4647-4654. https://doi.org/10.1093/molbev/msab199
+- Danecek, Petr, Bonfield, James K., Liddle, Jennifer, others (2021). Twelve years of SAMtools and BCFtools. *GigaScience* 10:giab008. https://doi.org/10.1093/gigascience/giab008
+- Manni, Mos\`e, Berkeley, Matthew R., Seppey, Mathieu, others (2021). BUSCO update: novel and streamlined workflows along with broader and deeper phylogenetic coverage for scoring of eukaryotic, prokaryotic, and viral genomes. *Molecular Biology and Evolution* 38:4647-4654. https://doi.org/10.1093/molbev/msab199
 - Huang, Neng, Li, Heng (2023). compleasm: a faster and more accurate reimplementation of BUSCO. *Bioinformatics* 39:btad595. https://doi.org/10.1093/bioinformatics/btad595
-- Rhie, Arang, Walenz, Brian P., Koren, Sergey, Phillippy, Adam M. (2020). Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies. *Genome Biology* 21:245. https://doi.org/10.1186/s13059-020-02134-9
-- Zhang, Xingtan, Zhang, Shengcheng, Zhao, Qiang, Ming, Ray, Tang, Haibao (2019). Assembly of allele-aware, chromosomal-scale autopolyploid genomes based on Hi-C data. *Nature Plants* 5:833-845. https://doi.org/10.1038/s41477-019-0487-8
-- Zhang, Xingtan, Wang, Yibin, Zhao, Ping, Zeng, Xiaofei, Yu, Jiaxin, Dong, Aoqian, et al. (2025). Enhanced Pore-C with C-Phasing enables chromosomal-scale, haplotype-resolved assembly of ultra-complex genomes. .
-- Xiao, Pei-Xuan, Tan, Lei, Dong, Jianke, Huang, Jing, Huang, Yuhong, He, Jia-Bao, et al. (2026). Haplotype-resolved and near telomere-to-telomere assembly of the autotetraploid potato genome. *Genome Biology* 27:70. https://doi.org/10.1186/s13059-026-03980-9
-- Du, Wenjie, Li, Yanchun, Zeng, Xiaofei, Yang, Jinbao, Wang, Xingbin, Zhang, Xiaohui, et al. (2026). Assembly-graph-assisted haplotype-resolved scaffolding of polyploid genomes. *Nature Plants* 12:1960-1975. https://doi.org/10.1038/s41477-026-02422-5
+- Rhie, Arang, Walenz, Brian P., Koren, Sergey, others (2020). Merqury: reference-free quality, completeness, and phasing assessment for genome assemblies. *Genome Biology* 21:245. https://doi.org/10.1186/s13059-020-02134-9
+- Zhang, Xingtan, Zhang, Shengcheng, Zhao, Qiang, others (2019). Assembly of allele-aware, chromosomal-scale autopolyploid genomes based on Hi-C data. *Nature Plants* 5:833-845. https://doi.org/10.1038/s41477-019-0487-8
+- Zhang, Xingtan, Wang, Yibin, Zhao, Ping, others (2025). Enhanced Pore-C with C-Phasing enables chromosomal-scale, haplotype-resolved assembly of ultra-complex genomes. .
+- Xiao, Pei-Xuan, Tan, Lei, Dong, Jianke, others (2026). Haplotype-resolved and near telomere-to-telomere assembly of the autotetraploid potato genome. *Genome Biology* 27:70. https://doi.org/10.1186/s13059-026-03980-9
+- Du, Wenjie, Li, Yanchun, Zeng, Xiaofei, others (2026). Assembly-graph-assisted haplotype-resolved scaffolding of polyploid genomes. *Nature Plants* 12:1960-1975. https://doi.org/10.1038/s41477-026-02422-5
