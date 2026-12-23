@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 26 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 22 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -285,7 +285,7 @@ _[pending]_ *The assemblies.* Assembling and scaffolding each bin recovers all 2
 
 *Control with no Hi-C information.* The total number of contacts in the real Hi-C contact table was counted. That many contacts were then drawn, the two ends of each chosen independently among all unitigs with probability proportional to unitig length. Draws whose two ends fell on the same unitig were discarded, and the remaining draws were counted per unitig pair to give the randomised contact table. One random seed was used. The method was then run unchanged from the chromosome grouping onward (Table 3 of the main text).
 
-*Each step removed alone.* Removing one step from the full method changes read accuracy by $`-3.8`$ to $`+0.8`$ points (Supplementary Table S7b). The largest losses are 3.8 points on *M. acuminata* without label alignment, 2.7 on *M. sativa* without collapsed-unitig binning and 2.2 on *H. maculatum* without the finer grouping. Some removals raise read accuracy: by 0.8 points on *M. acuminata* without the low-depth unitigs and by 0.4 on *S. tuberosum* without the finer grouping. On *O. viciifolia* contig breaking can be removed at no cost, because label alignment then matches the labels of the part of the misjoined primary contig that lies in the wrong chromosome group to those of its own chromosome; with both removed read accuracy is 97.2%. With contig breaking and the finer grouping both removed, read accuracy is 99.2, 94.1, 81.9, 74.7 and 68.5% on the five genomes. _[pending] [S. tuberosum without low-depth unitigs is still running.]_
+*Each step removed alone.* Removing one step from the full method changes read accuracy by $`-3.8`$ to $`+0.8`$ points (Supplementary Table S7b). The largest losses are 3.8 points on *M. acuminata* without label alignment, 2.7 on *M. sativa* without collapsed-unitig binning and 2.2 on *H. maculatum* without the finer grouping. Some removals raise read accuracy: by 0.8 points on *M. acuminata* without the low-depth unitigs and by 0.4 on *S. tuberosum* without the finer grouping. On *O. viciifolia* contig breaking can be removed at no cost, because label alignment then matches the labels of the part of the misjoined primary contig that lies in the wrong chromosome group to those of its own chromosome; with both removed read accuracy is 97.2%. With contig breaking and the finer grouping both removed, read accuracy is 99.2, 94.1, 81.9, 74.7 and 68.5% on the five genomes.
 
 _[pending]_ *The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.4 points on every genome: 99.1 to 99.2% on *O. viciifolia*, 92.8 to 93.1% on *M. acuminata*, 81.8 to 82.1% on *M. sativa*, 74.6 to 75.0% on *S. tuberosum* and 69.0 to 69.3% on *H. maculatum* (Supplementary Table S2). [One setting on *S. tuberosum* is still running; confirm its range when it ends.]
 
@@ -658,7 +658,7 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | None, the full method | 99.2 | 92.8 | 82.0 | 74.6 | 69.2 | 83.6 |
 | Contig breaking | 99.2 | 92.0 | 82.0 | 74.9 | 69.2 | 83.5 |
 | Finer grouping | 99.2 | 93.0 | 82.1 | 75.0 | 67.0 | 83.3 |
-| Low-depth unitigs | 98.7 | 93.6 | 81.4 | _[pending] tbd_ | 68.2 | _[pending] tbd_ |
+| Low-depth unitigs | 98.7 | 93.6 | 81.4 | 73.1 | 68.2 | 83.0 |
 | Selection | 99.2 | 93.0 | 81.9 | 74.8 | 69.2 | 83.6 |
 | Label alignment | 98.3 | 89.0 | 82.0 | 74.9 | 68.6 | 82.6 |
 | Majority vote | 99.1 | 92.7 | 81.9 | 74.5 | 69.2 | 83.5 |
@@ -666,7 +666,7 @@ Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealin
 | Contig breaking and label alignment | 97.2 |  |  |  |  |  |
 | Contig breaking and finer grouping | 99.2 | 94.1 | 81.9 | 74.7 | 68.5 | 83.7 |
 
-Read accuracy (%) over all truth-labelled reads. Each row removes one step and keeps every other step of the method. With contig breaking, the finer grouping or the low-depth unitigs removed, the chromosome groups, the weights and the eleven annealing solutions are computed again; the finer grouping is replaced by a community size limit of two average chromosome lengths without attaching the other contigs, and removing the low-depth unitigs also removes their majority vote. The Selection row is the mean of the eleven solutions of Supplementary Table S4d. The Majority vote row keeps the low-depth unitigs with the labels of their paths. Without collapsed-unitig binning the reads on collapsed unitigs are unplaced. The last two rows remove two steps each; the first of them was run on *O. viciifolia* only. _[pending] [The S. tuberosum run without low-depth unitigs is still running.]_
+Read accuracy (%) over all truth-labelled reads. Each row removes one step and keeps every other step of the method. With contig breaking, the finer grouping or the low-depth unitigs removed, the chromosome groups, the weights and the eleven annealing solutions are computed again; the finer grouping is replaced by a community size limit of two average chromosome lengths without attaching the other contigs, and removing the low-depth unitigs also removes their majority vote. The Selection row is the mean of the eleven solutions of Supplementary Table S4d. The Majority vote row keeps the low-depth unitigs with the labels of their paths. Without collapsed-unitig binning the reads on collapsed unitigs are unplaced. The last two rows remove two steps each; the first of them was run on *O. viciifolia* only.
 
 <a id="table-s8"></a>
 
