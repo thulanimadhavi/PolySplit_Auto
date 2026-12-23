@@ -7,7 +7,7 @@ if [ -n "${HIC_BAM:-}" ] && [ -s "$HIC_BAM" ]; then
   $SAMTOOLS view -@ 6 -F 0x900 "$HIC_BAM" 2>/dev/null \
    | awk '{print "@"$1"\n"$10"\n+\n"$11}' \
    | $MINIMAP2 -ax sr -t $THREADS --secondary=no -I 12G rutg.fa - 2> mm_hic_rutg.log \
-   | awk '$1!~/^@/ && and($2,0x900)==0 && $5>=20 && $3!="*" {print $1"\t"$3}' \
+   | awk -v q="$MAPQ" '$1!~/^@/ && and($2,0x900)==0 && $5>=q && $3!="*" {print $1"\t"$3}' \
    > hic_read_utg.tsv
   st=("${PIPESTATUS[@]}")
   for x in "${st[@]}"; do [ "$x" -eq 0 ] || { echo "[hic] ERROR: BAM alignment failed (exit ${st[*]})" >&2; rm -f hic_read_utg.tsv; exit 1; }; done
@@ -20,7 +20,7 @@ elif [ -n "${HIC_R1:-}" ] && [ -s "$HIC_R1" ]; then
     if [ -s "$OUTE" ]; then echo "[hic] end $n already aligned, reusing $OUTE"; continue; fi
     echo "[hic] end $n: $FQ $(date)"
     $MINIMAP2 -ax sr -t $THREADS --secondary=no -I 12G rutg.fa "$FQ" 2>> mm_hic_rutg.log \
-     | awk '$1!~/^@/ && and($2,0x900)==0 && $5>=20 && $3!="*" {print $1"\t"$3}' \
+     | awk -v q="$MAPQ" '$1!~/^@/ && and($2,0x900)==0 && $5>=q && $3!="*" {print $1"\t"$3}' \
      > "$OUTE.tmp"
     st=("${PIPESTATUS[@]}")
     [ "${st[0]}" -eq 0 ] && [ "${st[1]}" -eq 0 ] || { echo "[hic] ERROR: aligning $FQ failed (exit ${st[*]}); end $n will be retried, finished ends are kept" >&2; rm -f "$OUTE.tmp"; exit 1; }

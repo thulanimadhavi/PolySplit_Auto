@@ -5,7 +5,7 @@ per haplotype of the genome, and assembles each bin into chromosome-scale scaffo
 needs only the long reads, Hi-C data from the same individual, the ploidy K and the
 chromosome number C. It uses no reference genome, no parental data and no truth labels.
 
-This repository holds the version used in the paper (v7).
+This repository holds the version used in the paper.
 
 ## Method in brief
 
@@ -13,11 +13,10 @@ The pipeline has four stages. The names below are the ones used in the paper.
 
 | Stage | What it does | Programs |
 |---|---|---|
-| Pre-assembly | One hifiasm run set to merge the haplotypes gives the unitig graph and the primary contigs | `collapse.sh` |
-| A. From reads to paths | Fits the haploid read depth, classifies unitigs by copy number, joins uncollapsed and low-depth unitigs into paths, recruits each read to a unitig | `depth_fit.py`, `lf_pieces.py` |
-| B. Intervals and chromosome groups | Places unitigs on the primary contigs, counts Hi-C contacts, groups primary contigs into C chromosome groups by Louvain modularity maximisation, breaks misjoined contigs | `hic_contacts.sh`, `lf_prep.py`, `lf_contacts.py`, `lf_chrom_groups.py`, `lf_break.py` |
+| A. From reads to paths | Pre-assembly: hifiasm, run once at default settings to estimate the read depth of one haplotype and once set to merge the haplotypes, gives the unitig graph and the primary contigs. Then fits the haploid read depth, classifies unitigs by copy number, joins uncollapsed and low-depth unitigs into paths, recruits each read to a unitig | `collapse.sh`, `depth_fit.py`, `lf_pieces.py` |
+| B. Intervals and chromosome groups | Places unitigs on the primary contigs, cuts each primary contig into intervals, counts Hi-C contacts, groups primary contigs into C chromosome groups by Louvain modularity maximisation, breaks misjoined contigs | `hic_contacts.sh`, `lf_prep.py`, `lf_contacts.py`, `lf_chrom_groups.py`, `lf_break.py` |
 | C. Haplotype labelling | Builds must-link weights from Hi-C contact and cannot-link weights from shared intervals, minimises a K-state Potts energy by simulated annealing, selects one of eleven solutions, aligns labels between chromosome groups, applies a majority vote over graph neighbours to low-depth unitigs | `lf_build_w_loci.py`, `lf_anneal4.py`, `select_seed.py`, `lf_align.py`, `lf_finalize.py` |
-| D. Read labelling and assembly | Places collapsed unitigs by Hi-C contact, passes bins to reads, assembles each bin with hifiasm and scaffolds it with HapHiC on the chromosome groups of stage B | `shared_blocks.py`, `scaffold.sh`, `transfer_groups.py` |
+| D. Read labelling and haplotype-separated assembly | Places collapsed unitigs by Hi-C contact, passes bins to reads, assembles each bin with hifiasm and scaffolds it with HapHiC on the chromosome groups of stage B | `shared_blocks.py`, `scaffold.sh`, `transfer_groups.py` |
 
 ## Requirements
 
@@ -29,7 +28,7 @@ The pipeline has four stages. The names below are the ones used in the paper.
 | BWA-MEM | 0.7.19 |
 | SAMBLASTER | 0.1.26 |
 | HapHiC | 1.0.7 |
-| seqkit | any recent version |
+| seqkit | 2.13.0 |
 | Python 3 with NumPy, SciPy, NetworkX | NumPy 1.26.4, SciPy 1.13.1, NetworkX 3.2.1 |
 
 BWA-MEM, SAMBLASTER, HapHiC and seqkit are needed only for the assembly step
@@ -132,7 +131,7 @@ labels.
 When a haplotype-resolved assembly exists, align the reads to it and give the PAF as
 `TRUTH_PAF`. Its sequences must be named `<chromosome>_<haplotype>`, for example `chr1_3`.
 `run.sh` then writes `eval_shared.txt`: the share of reads placed, the K-way accuracy
-among them and the read accuracy over all truth-labelled reads. `bin/confusion_matrix.py`
+among them and the read accuracy over all truth-labelled reads (printed as `ALL-READ`). `bin/confusion_matrix.py`
 gives precision, recall and F1 per haplotype.
 
 ## Results in the paper

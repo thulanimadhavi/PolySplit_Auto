@@ -115,7 +115,7 @@ if NCH>0:
         ga,gb=max(cg,key=gkey)
         for x in list(g):
             if g[x]==gb: g[x]=ga
-        size[ga]+=size[gb]; size[gb]=0       # keep sizes current; before 19 Oct this was never updated
+        size[ga]+=size[gb]; size[gb]=0
         big.discard(gb)
     REF=int(os.environ.get('LF_GRPREFINE','0') or 0)
     if REF:
@@ -170,8 +170,8 @@ WARNX=float(os.environ.get('LF_GRPWARN','2.0') or 2.0)
 if NCH>0 and big_span>WARNX*T/NCH:
     print('WARNING: biggest group spans %.2fx an average chromosome (%.1f Mb vs %.1f Mb expected) - it probably fuses %d chromosomes.'%(big_span*NCH/T,big_span/1e6,T/NCH/1e6,round(big_span*NCH/T)))
 if big_span>0.5*T:
-    print('WARNING: one group holds %.1f%% of the backbone - chromosome grouping has collapsed.'%(100*big_span/T))
-    print('WARNING: naming will run genome-wide instead of per chromosome, which costs 8-13 points.')
+    print('WARNING: one group holds %.1f%% of the primary contigs - chromosome grouping has failed.'%(100*big_span/T))
+    print('WARNING: labelling will run genome-wide instead of per chromosome, which lowers accuracy.')
     print('WARNING: set LF_NCHROM to the number of chromosomes and rerun this stage.')
 grp={}
 for i,s in enumerate(comms):

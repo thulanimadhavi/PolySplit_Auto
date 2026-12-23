@@ -17,7 +17,7 @@ SEQKIT=${SEQKIT:-seqkit}
 SAMTOOLS=${SAMTOOLS:-samtools}
 BWA=${BWA:-bwa}
 SAMBLASTER=${SAMBLASTER:-samblaster}
-TH=${TH:-16}
+TH=${THREADS:-${TH:-16}}
 HIC_PAIRS=${HIC_PAIRS:-}   # optional cap on Hi-C pairs; empty = all
 PY=${PY:-python3}
 
@@ -36,7 +36,7 @@ ASSIGN=$RUN/read_bin_assembly.tsv
 
 L=$OUT/SCAFFOLD.log
 cd "$OUT"
-echo "### stage 2 start $(date '+%F %T')  K=$K NCHR=$NCHR reads=$(basename "$ASSIGN")" > "$L"
+echo "### assembly and scaffolding start $(date '+%F %T')  K=$K NCHR=$NCHR reads=$(basename "$ASSIGN")" > "$L"
 
 # 10) assemble each bin
 for p in $(seq 1 "$K"); do
@@ -149,5 +149,5 @@ for p in $(seq 1 "$K"); do
   fi
   cd "$OUT"
 done
-echo "### stage 2 done $(date '+%F %T')" >> "$L"
+echo "### assembly and scaffolding done $(date '+%F %T')" >> "$L"
 grep -E "RESULT|ABORT" "$L"

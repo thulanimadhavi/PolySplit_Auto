@@ -7,7 +7,7 @@ utg_piece={}; utg_pile={}
 for ln in open(D+'seg_bin.tsv'):
     p=ln.rstrip('\n').split('\t')
     utg_piece[p[0]]=p[1]; utg_pile[p[0]]=int(p[2])
-print('unitigs in seg_bin', len(utg_piece), 'distinct pieces', len(set(utg_piece.values())))
+print('unitigs in seg_bin', len(utg_piece), 'distinct paths', len(set(utg_piece.values())))
 
 rc=Counter()
 for ln in open(D+'read_seg.tsv'):
@@ -16,8 +16,8 @@ for ln in open(D+'read_seg.tsv'):
 nreads_utg=dict(rc)
 piece_reads=Counter()
 for u,pc in utg_piece.items(): piece_reads[pc]+=nreads_utg.get(u,0)
-print('pieces with >=1 read', sum(1 for v in piece_reads.values() if v>0))
-print('pieces with >=100 reads', sum(1 for v in piece_reads.values() if v>=100))
+print('paths with >=1 read', sum(1 for v in piece_reads.values() if v>0))
+print('paths with >=100 reads', sum(1 for v in piece_reads.values() if v>=100))
 print('total reads on labelled unitigs', sum(piece_reads.values()))
 
 bb_rows=defaultdict(list)   # utg -> [(bb,s,e,matches)]
@@ -25,7 +25,7 @@ for ln in open(D+'rutg_on_backbone.tsv'):
     p=ln.rstrip('\n').split('\t')
     if p[0] in utg_piece:
         bb_rows[p[0]].append((p[1],int(p[2]),int(p[3]),int(p[4])))
-print('labelled unitigs with a backbone placement', len(bb_rows))
+print('labelled unitigs with a placement', len(bb_rows))
 tot=0; best=0
 for u,rs in bb_rows.items():
     m=[r[3] for r in rs]; tot+=sum(m); best+=max(m)

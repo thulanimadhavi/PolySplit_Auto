@@ -31,7 +31,7 @@ check_stage() {   # check_stage <label> <file> <pipestatus...>
     rm -f "$file"; exit 1
   fi
 }
-echo "### PolySplit-Auto v7 start $(date) ###  WORK=$WORK  K=$K"
+echo "### PolySplit-Auto start $(date) ###  WORK=$WORK  K=$K"
 # 0) unitig sequences and links
 [ -s rutg.fa ] || { echo "[0] extracting unitig fasta"; awk '/^S/{print ">"$2"\n"$3}' "$RUTG_GFA" > rutg.fa; }
 if [ -n "$RUTG_NOSEQ" ] && [ -s "$RUTG_NOSEQ" ]; then LINKS="$RUTG_NOSEQ"
@@ -90,19 +90,19 @@ if [ "$LF_BREAK" = 1 ]; then
   rm -f rutg_on_backbone.broken.tsv
   echo "[6] contig breaking: $(wc -l < breaks.tsv) cuts (breaks.tsv)"
 fi
-cp pieces.tsv seg_bin.tsv   # lf_prep.py reads seg_bin.tsv; stage 7 overwrites it with named pieces
+cp pieces.tsv seg_bin.tsv   # lf_prep.py reads seg_bin.tsv; step 7 overwrites it
 $PY "$HERE/bin/lf_prep.py" > log_prep.txt 2>&1 || { echo "[6] prep FAILED"; tail -3 log_prep.txt; exit 1; }
 $PY "$HERE/bin/lf_contacts.py" > log_contacts.txt 2>&1 || { echo "[6] contacts FAILED"; tail -3 log_contacts.txt; exit 1; }
 LF_NCHROM="${LF_NCHROM:-}" $PY "$HERE/bin/lf_chrom_groups.py" > log_cg.txt 2>&1 || { echo "[6] chromosome groups FAILED"; exit 1; }
 grep -h '^WARNING' log_cg.txt || true
-$PY "$HERE/bin/lf_build_w_loci.py" --out Mloc > log_build.txt 2>&1 || { echo "[6] coupling FAILED"; tail -3 log_build.txt; exit 1; }
+$PY "$HERE/bin/lf_build_w_loci.py" --out Mloc > log_build.txt 2>&1 || { echo "[6] weights FAILED"; tail -3 log_build.txt; exit 1; }
 LAM=$(cat Mloc_lam.txt); echo "[6] $(grep -c '^  grp' log_cg.txt) groups listed; cannot-link weight lambda $LAM"
 $PY "$HERE/bin/lf_anneal4.py" --M Mloc --K $K --lam $LAM --mu 0.0 --restarts $LF_RESTARTS --sweeps 60 --frame none --seed $LF_SEED --out arm_none > log_anneal.txt 2>&1 \
   || { echo "[6] anneal FAILED"; tail -3 log_anneal.txt; exit 1; }
 
 # 6b) eleven solutions, one selected
 if [ "${LF_SEEDS:-1}" -gt 1 ]; then
-  echo "[6b] $([ "${LF_SELECT:-1}" = 1 ] && echo selection || echo consensus) over $LF_SEEDS seeds $(date)"
+  echo "[6b] $([ "${LF_SELECT:-1}" = 1 ] && echo selection || echo consensus) over $LF_SEEDS solutions $(date)"
   CNS_IN="arm_none.tsv"
   for s in $(seq 2 "$LF_SEEDS"); do
     if [ ! -s "arm_seed$s.tsv" ]; then
@@ -168,12 +168,12 @@ if [ -n "${TRUTH_PAF:-}" ] && [ -s "$TRUTH_PAF" ]; then
   if [ -s read_bin_shared.tsv ]; then
     echo "[9] with collapsed unitigs placed (one bin per read)"
     $PY "$HERE/bin/eval.py" --read-bin read_bin_shared.tsv --truth "$TRUTH_PAF" --k $K > eval_shared.txt
-    grep -E 'assigned to|four-way|ALL-READ' eval_shared.txt
+    grep -E 'assigned to|-way accuracy|ALL-READ' eval_shared.txt
   fi
   _ar(){ grep -oE 'ALL-READ[^:]*: *[0-9.]+%' "$1" 2>/dev/null | grep -oE '[0-9.]+' | tail -1; }
   _as(){ grep -oE 'assigned to a bin *: *[0-9,]+ *\([0-9.]+%' "$1" 2>/dev/null | grep -oE '[0-9.]+%' | tr -d '%'; }
   _kw(){ grep -oE '[0-9]-way accuracy when assigned: *[0-9.]+' "$1" 2>/dev/null | grep -oE '[0-9.]+$'; }
   echo "[9] SUMMARY  step7 only: ALL-READ $(_ar eval.txt)% (assigned $(_as eval.txt)% x ${K}-way $(_kw eval.txt)%)"
-  [ -s eval_shared.txt ] && echo "[9] SUMMARY  full pipeline (with collapsed unitigs): ALL-READ $(_ar eval_shared.txt)% (assigned $(_as eval_shared.txt)% x ${K}-way $(_kw eval_shared.txt)%)  <-- quote this one"
+  [ -s eval_shared.txt ] && echo "[9] SUMMARY  full pipeline (with collapsed unitigs): ALL-READ $(_ar eval_shared.txt)% (assigned $(_as eval_shared.txt)% x ${K}-way $(_kw eval_shared.txt)%)"
 fi
-echo "### PolySplit-Auto v7 done $(date) ###  outputs: read_bin.tsv read_bin_shared.tsv shared_blocks.tsv seg_bin.tsv eval.txt"
+echo "### PolySplit-Auto done $(date) ###  outputs: read_bin_shared.tsv read_bin_assembly.tsv shared_blocks.tsv seg_bin.tsv"

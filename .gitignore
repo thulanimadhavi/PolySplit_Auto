@@ -1,4 +1,3 @@
-# whitelist: this tree also holds TBs of run output, so ignore everything
 /*
 
 !.gitignore
@@ -15,9 +14,7 @@ bin/*
 !bin/*.sh
 !bin/*.tsv
 
-# dated backup copies are what make "which version is correct" ambiguous
 *.bak_*
-!CHANGES_v7.md
 
 !supplementary/
 supplementary/*

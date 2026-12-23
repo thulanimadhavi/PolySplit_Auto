@@ -175,4 +175,4 @@ if a.dump_restarts:
         lb=inc.copy(); E=0.
         for nodes,ll,e in lst: lb[nodes]=ll; E+=e
         write(lb,D+a.out+'.r%d.tsv'%t); print('RESTART %d totalE %.8g -> %s.r%d.tsv'%(t,E,a.out,t))
-ch=(labels!=inc); print('pieces relabelled vs incoming: %d/%d (read mass %.3f)'%(ch.sum(),N,pr[ch].sum()/pr.sum()))
+ch=(labels!=inc); print('paths relabelled vs incoming: %d/%d (read mass %.3f)'%(ch.sum(),N,pr[ch].sum()/pr.sum()))

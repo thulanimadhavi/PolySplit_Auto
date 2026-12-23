@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-K=${K:-4}
+K=${K:?set K, the ploidy}
 THREADS=${THREADS:-32}
 WORK=${WORK:?set WORK}
 
@@ -14,7 +14,7 @@ HIC_R1=${HIC_R1:-}
 HIC_R2=${HIC_R2:-}
 ONEX=${ONEX:-}
 
-LF_NCHROM=${LF_NCHROM:-}
+LF_NCHROM=${LF_NCHROM:?set LF_NCHROM, the chromosome number}
 
 LF_RESTARTS=${LF_RESTARTS:-40}
 LF_SEED=${LF_SEED:-1}
