@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 22 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 26 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 - [Table S4. Number of annealing solutions: the full grid and the solution the selector picks.](#table-s4)
 - [Table S5. Reads placed, $`K`$-way accuracy, per-haplotype precision, recall and F1, and read accuracy with unplaced reads scored at chance, for every method.](#table-s5)
 - [Table S6. Runtime per method, and PolySplit-Auto per step.](#table-s6)
-- [Table S7. The two weights of the energy: read accuracy with $`\lambda`$ halved, doubled and set to zero, and with the must-link weights removed.](#table-s7)
+- [Table S7. The two weights of the energy, and each step removed alone from the full method.](#table-s7)
 - [Table S8. Unitig accuracy and switch error, per chromosome and per haplotype.](#table-s8)
 - [Table S9. Recovered chromosome-haplotypes, per output cluster and per scaffold group.](#table-s9)
 - [Table S10. Assembly statistics per haplotype bin, seeded against de novo scaffolding, and HapHiC clusters combined into haplotype sets.](#table-s10)
@@ -281,11 +281,15 @@ Read accuracy (%) with a truth label given to reads whose best alignment to the 
 
 _[pending]_ *The assemblies.* Assembling and scaffolding each bin recovers all 28, 33 and 32 chromosome-haplotypes of *O. viciifolia*, *M. acuminata* and *M. sativa*, 44 of 48 on *S. tuberosum* and 24 of 32 on *H. maculatum*, with every scaffolded base graded against the truth assembly (Supplementary Table S9). *H. maculatum* cannot reach a complete set, because its four bins yield 6, 5, 8 and 6 scaffold groups where 8 are expected, 25 groups for 32 chromosome-haplotypes. Of the assembled length, 97.9 to 100.0% is anchored into scaffolds, BUSCO completeness ranges from 78.7% on the weakest *H. maculatum* bin to 97.6% on the strongest *O. viciifolia* bin, and the consensus quality value ranges from 61.5 to 68.4 (Supplementary Table S10). HapHiC emits chromosome-haplotype clusters and no genome-wide bins, so to compare assemblies its clusters were combined into $`K`$ haplotype sets using the truth assembly, which PolySplit-Auto is never given. The mean BUSCO completeness of those sets is 63.1 to 92.8% across the five genomes, against 90.6 to 96.1% for the PolySplit-Auto bins, and is lower on every genome; their consensus quality is 62.5 to 70.8 (Supplementary Table S10c).
 
+*Each step removed alone.* Removing one step from the full method lowers read accuracy by at most 3.8 points (Supplementary Table S7b). The largest losses are 3.8 points on *M. acuminata* without label alignment, 2.7 on *M. sativa* without collapsed-unitig placement and 2.2 on *H. maculatum* without the finer grouping. On *O. viciifolia* contig breaking can be removed at no cost, because label alignment then repairs the primary contig that joins two chromosomes; with both removed read accuracy is 97.2%. _[pending] [S. tuberosum without low-depth unitigs is still running.]_
+
 _[pending]_ *The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.3 points on every genome: 99.1 to 99.2% on *O. viciifolia*, 92.8 to 93.1% on *M. acuminata*, 81.8 to 82.1% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 69.0 to 69.3% on *H. maculatum* (Supplementary Table S2). [Two settings on *S. tuberosum* are still running; confirm its range when they end.]
 
 *The two tuned constants chosen leave-one-genome-out.* The community size limit and the breaking score were chosen on the five benchmark genomes, so each genome was also graded with the two constants chosen without it. The full method was run at twelve settings, the community size limit at 0.25, 0.5, 1 and 2 times the average chromosome length and the breaking score at 1.5, 2.5 and 4, and for each genome the setting with the highest mean read accuracy on the other four was applied to it. That setting is a community size limit of 0.5 and a breaking score of 4 for every held-out genome; on *M. sativa* it ties with a limit of 0.25 at the same score, which is the one applied. Read accuracy on the held-out genome is 99.2% on *O. viciifolia*, 94.0% on *M. acuminata*, 81.9% on *M. sativa*, 74.8% on *S. tuberosum* and 69.2% on *H. maculatum*, against 99.2, 92.8, 82.0, 74.6 and 69.2% at the setting used in this paper, a limit of 0.5 and a score of 2.5. Over the twelve settings read accuracy spans 95.4 to 99.2% on *O. viciifolia*, 91.9 to 94.0% on *M. acuminata*, 81.7 to 82.0% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 66.3 to 69.3% on *H. maculatum*.
 
 _[pending]_ *AlBVR2.* The pipeline returns four haplotype bins, each of which assembles into eight scaffold groups, and the four assemblies span 726.9 to 741.5 Mb. Scaffolding a bin on its own chromosome groups anchors 99.1 to 99.5% of its assembled length into those groups, against 83.0 to 89.4% when the same contigs and the same contact data are scaffolded without them. BUSCO completeness is 94.3 to 95.2% and consensus quality 64.5 to 65.5 across the four bins (Supplementary Table S13). HapHiC, given the same unitigs and the same contact data and asked for 32 clusters, returns no chromosome-scale clusters. Its Markov clustering has an inflation parameter that controls how finely the unitigs are divided, and it places all 2.56 Gb of the unitigs it clusters in one cluster at every inflation from 1.1 to 5.0. Inflation 7.5 is the first setting tested that gives at least 32 clusters, and one of its 34 clusters holds 2.34 Gb, or 91% of the clustered length. At inflation 10, the highest tested, one cluster still holds 1.97 Gb. No inflation passes its cluster-length check, so no scaffolds are written.
+
+*AlBVR2 without the cannot-link term.* AlBVR2 has no truth assembly, so the effect of the cannot-link term was measured as agreement between labellings. Eleven annealing solutions were computed with $`\lambda = 0`$ on the same must-link weights and chromosome groups, and two solutions were compared by the share of reads that they place in the same bin, after matching the bins of the two solutions within each chromosome group by the Hungarian algorithm. A solution with $`\lambda = 0`$ and the solution of the method from the same random seed agree on 59.6% of the reads on average (57.0 to 62.4% over the eleven seeds). Two solutions of the method agree on 89.3% (88.8 to 90.0% over the 55 pairs), and two solutions with $`\lambda = 0`$ on 95.6% (91.1 to 99.1%). The cannot-link term therefore changes the labelling of AlBVR2 by more than the variation between solutions; without a truth assembly this does not show which labelling is more accurate.
 
 <a id="sec-3"></a>
 
@@ -628,7 +632,9 @@ Hours:minutes. The pre-assembly, which every method shares, is not included in a
 
 <a id="table-s7"></a>
 
-### Supplementary Table S7. The two weights of the energy: read accuracy with $`\lambda`$ halved, doubled and set to zero, and with the must-link weights removed.
+### Supplementary Table S7. The two weights of the energy, and each step removed alone from the full method.
+
+**(a) Read accuracy with $`\lambda`$ halved, doubled and set to zero, and with the must-link weights removed**
 
 | Setting | *O. viciifolia* | *M. acuminata* | *M. sativa* | *S. tuberosum* | *H. maculatum* | Mean |
 |:--|--:|--:|--:|--:|--:|--:|
@@ -640,6 +646,22 @@ Hours:minutes. The pre-assembly, which every method shares, is not included in a
 | $`\lambda`$ of the genome | 0.441 | 0.313 | 0.436 | 0.404 | 0.461 |  |
 
 Read accuracy (%) over all truth-labelled reads. Each setting is eleven annealing solutions on the chromosome groups of the method, followed by selection and every later step of the method; only the weights of the energy differ. $`\lambda`$ of the genome is $`\sum|W|/\sum R`$.
+
+**(b) Read accuracy with one step removed from the full method**
+
+| Step removed | *O. viciifolia* | *M. acuminata* | *M. sativa* | *S. tuberosum* | *H. maculatum* | Mean |
+|:--|--:|--:|--:|--:|--:|--:|
+| None, the method | 99.2 | 92.8 | 82.0 | 74.6 | 69.2 | 83.6 |
+| Contig breaking | 99.2 | 92.0 | 82.0 | 74.9 | 69.2 | 83.5 |
+| Finer grouping | 99.2 | 93.0 | 82.1 | 75.0 | 67.0 | 83.3 |
+| Low-depth unitigs | 98.7 | 93.6 | 81.4 | _[pending] tbd_ | 68.2 | _[pending] tbd_ |
+| Selection | 99.2 | 93.0 | 81.9 | 74.8 | 69.2 | 83.6 |
+| Label alignment | 98.3 | 89.0 | 82.0 | 74.9 | 68.6 | 82.6 |
+| Majority vote | 99.1 | 92.7 | 81.9 | 74.5 | 69.2 | 83.5 |
+| Collapsed-unitig placement | 99.0 | 92.7 | 79.3 | 73.2 | 68.7 | 82.6 |
+| Contig breaking and label alignment | 97.2 |  |  |  |  |  |
+
+Read accuracy (%) over all truth-labelled reads. Each row removes one step and keeps every other step of the method. With contig breaking, the finer grouping or the low-depth unitigs removed, the chromosome groups, the weights and the eleven annealing solutions are computed again; the finer grouping is replaced by a community size limit of two average chromosome lengths without attaching the other contigs, and removing the low-depth unitigs also removes their majority vote. The Selection row is the mean of the eleven solutions of Supplementary Table S4d. The Majority vote row keeps the low-depth unitigs with the labels of their paths. Without collapsed-unitig placement the reads on collapsed unitigs are unplaced. On *O. viciifolia* label alignment repairs the primary contig that joins two chromosomes when contig breaking is removed, so read accuracy falls only when both are removed, to 97.2% (last row). _[pending] [The S. tuberosum run without low-depth unitigs is still running.]_
 
 <a id="table-s8"></a>
 
