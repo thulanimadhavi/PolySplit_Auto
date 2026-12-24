@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 17 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 12 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -196,8 +196,8 @@ Every constant takes the same value on all five benchmark genomes _[pending] and
 | Breaking | Breaking threshold | 2.5 | chosen on the benchmark genomes |
 | Breaking | Rounds of grouping and breaking | at most 5 | an upper bound: the loop stops at the first round that makes no cut |
 | Labelling | Weight $`\lambda`$ of $`R`$ | $`\sum\vert W\vert /\sum R`$, per genome | derived from the data, not tuned |
-| Annealing | Temperature steps | 60 | fixed with the annealer _[pending] (sensitivity in Supplementary Table S2)_ |
-| Annealing | Restarts | 40, or 3 for at most 4 paths | the best energy stops improving by 40 on *S. tuberosum* and *M. sativa*, and 160 gives the same energy; not tuned on accuracy _[pending] (sensitivity in Supplementary Table S2)_ |
+| Annealing | Temperature steps | 60 | fixed with the annealer (sensitivity in Supplementary Table S2) |
+| Annealing | Restarts | 40, or 3 for at most 4 paths | the best energy stops improving by 40 on *S. tuberosum* and *M. sativa*, and 160 gives the same energy; not tuned on accuracy (sensitivity in Supplementary Table S2) |
 | Annealing | Temperature range | half the mean spread to 1/1000 of it | fixed with the annealer |
 | Selection | Solutions | 11 | not tuned: one solution is as accurate as eleven (Supplementary Table S4) |
 | Selection | Smallest chromosome group checked | 0.2% of the reads on paths | set with the check, to ignore fragments |
@@ -287,7 +287,7 @@ _[pending]_ *The assemblies.* Assembling and scaffolding each bin recovers all 2
 
 *Each step removed alone.* Removing one step from the full method changes read accuracy by $`-3.8`$ to $`+0.8`$ points (Supplementary Table S7b). The largest losses are 3.8 points on *M. acuminata* without label alignment, 2.7 on *M. sativa* without collapsed-unitig binning and 2.2 on *H. maculatum* without the finer grouping. Some removals raise read accuracy: by 0.8 points on *M. acuminata* without the low-depth unitigs and by 0.4 on *S. tuberosum* without the finer grouping. On *O. viciifolia* contig breaking can be removed at no cost, because label alignment then matches the labels of the part of the misjoined primary contig that lies in the wrong chromosome group to those of its own chromosome; with both removed read accuracy is 97.2%. With contig breaking and the finer grouping both removed, read accuracy is 99.2, 94.1, 81.9, 74.7 and 68.5% on the five genomes.
 
-_[pending]_ *The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.4 points on every genome: 99.1 to 99.2% on *O. viciifolia*, 92.8 to 93.1% on *M. acuminata*, 81.8 to 82.1% on *M. sativa*, 74.6 to 75.0% on *S. tuberosum* and 69.0 to 69.3% on *H. maculatum* (Supplementary Table S2). [One setting on *S. tuberosum* is still running; confirm its range when it ends.]
+*The annealer's search effort.* Varying the number of restarts from 5 to 80 and the number of temperature steps from 15 to 120 moves read accuracy by at most 0.4 points on every genome: 99.1 to 99.2% on *O. viciifolia*, 92.8 to 93.1% on *M. acuminata*, 81.8 to 82.1% on *M. sativa*, 74.6 to 75.0% on *S. tuberosum* and 69.0 to 69.3% on *H. maculatum* (Supplementary Table S2).
 
 *The two tuned constants chosen leave-one-genome-out.* The community size limit and the breaking threshold were chosen on the five benchmark genomes, so each genome was also graded with the two constants chosen without it. The full method was run at twelve settings, the community size limit at 0.25, 0.5, 1 and 2 times the average chromosome length and the breaking threshold at 1.5, 2.5 and 4, and for each genome the setting with the highest mean read accuracy on the other four was applied to it. That setting is a community size limit of 0.5 and a breaking threshold of 4 when any genome other than *M. sativa* is held out. When *M. sativa* is held out, the limits of 0.25 and 0.5 tie at a breaking threshold of 4, with a mean of 84.3% on the other four genomes, and the limit of 0.25 was applied. Read accuracy on the held-out genome is 99.2% on *O. viciifolia*, 94.0% on *M. acuminata*, 81.9% on *M. sativa*, 74.8% on *S. tuberosum* and 69.2% on *H. maculatum*, against 99.2, 92.8, 82.0, 74.6 and 69.2% at the setting used in this paper, a limit of 0.5 and a breaking threshold of 2.5. Over the twelve settings read accuracy spans 95.4 to 99.2% on *O. viciifolia*, 91.9 to 94.0% on *M. acuminata*, 81.7 to 82.0% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 66.3 to 69.3% on *H. maculatum*. On *H. maculatum*, read accuracy is below the 68.6% of C-Phasing at five of the six settings with a limit of 1 or 2, and above it at all six settings with a limit of 0.25 or 0.5.
 
@@ -349,9 +349,9 @@ The first three rows are counts of reads and the last four are percentages of al
 | 80 | 60 | 99.1 | 93.0 | 82.0 | 74.9 | 69.2 |
 | 40 | 15 | 99.2 | 93.0 | 81.9 | 74.6 | 69.1 |
 | 40 | 30 | 99.2 | 93.1 | 81.9 | 75.0 | 69.3 |
-| 40 | 120 | 99.2 | 93.0 | 81.9 | _[pending] tbd_ | 69.2 |
+| 40 | 120 | 99.2 | 93.0 | 81.9 | 74.7 | 69.2 |
 
-Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperatures in the geometric schedule (Supplementary Section S1.6). Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $`\ast`$ is the setting used for every other result in this paper. _[pending] [The cell marked tbd is still running.]_
+Read accuracy (%) over all truth-labelled reads. Restarts is the number of random restarts the annealer makes on each connected component, temperature steps the number of temperatures in the geometric schedule (Supplementary Section S1.6). Every setting runs the full eleven-solution search and the same truth-free selection, so each cell is a complete run of the method. The row marked $`\ast`$ is the setting used for every other result in this paper.
 
 <a id="table-s3"></a>
 
