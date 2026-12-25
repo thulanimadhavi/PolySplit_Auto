@@ -2,7 +2,7 @@
 
 Thulani Hewavithana, Isobel A. P. Parkin, Lingling Jin
 
-> Draft: 36 passages marked _[pending]_ wait on runs that are not finished.
+> Draft: 23 passages marked _[pending]_ wait on runs that are not finished.
 
 ## Contents
 
@@ -176,7 +176,7 @@ The reads of each bin are assembled with hifiasm 0.19.8 at default settings, and
 
 ### S1.10 Constants and tool versions
 
-Every constant takes the same value on all five benchmark genomes _[pending] and on AlBVR2 [true only once AlBVR2 is rerun with the current steps]_.
+Every constant takes the same value on all five benchmark genomes and on AlBVR2.
 
 | Step | Constant | Value | How it was set |
 |:--|:--|:--|:--|
@@ -281,7 +281,7 @@ Read accuracy (%) with a truth label given to reads whose best alignment to the 
 
 *C-Phasing with its rescue of collapsed contigs.* C-Phasing has an optional step that detects collapsed contigs by read depth and places copies of them in further clusters. It was applied to the clusters of the C-Phasing runs of Table 2 of the main text, with the collapsed unitigs detected from the read depth recorded in the unitig graph, and a read on a unitig placed in several clusters was assigned to one of them at random. The step detected 203, 232, 1,524, 3,766 and 579 collapsed unitigs on the five genomes in the order of Table 1 and added 3, 100, 127, 1,820 and 86 copies. The read accuracy of C-Phasing with the step is 98.6, 65.6, 80.2, 68.0 and 68.4%, against 98.6, 65.6, 80.7, 68.5 and 68.6% without it.
 
-*The assemblies.* Assembling and scaffolding each bin recovers all 28, 33 and 32 chromosome-haplotypes of *O. viciifolia*, *M. acuminata* and *M. sativa*, _[pending] 44 of 48_ on *S. tuberosum* and 28 of 32 on *H. maculatum*, with every scaffolded base graded against the truth assembly (Supplementary Table S9). *H. maculatum* cannot reach a complete set, because its four bins yield 8, 7, 7 and 7 scaffold groups where 8 are expected, 29 groups for 32 chromosome-haplotypes. Of the assembled length, 98.6 to 99.9% is anchored into scaffolds, BUSCO completeness ranges _[pending] from 88.8% on the weakest H. maculatum bin to 98.7% on the strongest O. viciifolia bin_, and the consensus quality value ranges _[pending] from 59.8 to 66.4_ (Supplementary Table S10). The quality value is computed from the error $`k`$-mers, the $`k`$-mers of an assembly that are absent from the reads, and these are concentrated in the short contigs: _[pending] contigs shorter than 200 kb are 2.5 to 13.5% of a bin's assembled length and carry 29.5 to 74.6% of its error $`k`$-mers, 8 to 52 times as many per megabase as the longer contigs_. HapHiC emits chromosome-haplotype clusters and no genome-wide bins, so to compare assemblies its clusters were combined into $`K`$ haplotype sets using the truth assembly, which PolySplit-Auto is never given. The mean BUSCO completeness of those sets is 63.1 to 92.8% across the five genomes, against _[pending] 94.1 to 98.3%_ for the PolySplit-Auto bins, and is lower on every genome; their consensus quality is 62.5 to 70.8 (Supplementary Table S10c).
+*The assemblies.* Assembling and scaffolding each bin recovers all 28, 33 and 32 chromosome-haplotypes of *O. viciifolia*, *M. acuminata* and *M. sativa*, 43 of 48 on *S. tuberosum* and 28 of 32 on *H. maculatum*, with every scaffolded base graded against the truth assembly (Supplementary Table S9). *H. maculatum* cannot reach a complete set, because its four bins yield 8, 7, 7 and 7 scaffold groups where 8 are expected, 29 groups for 32 chromosome-haplotypes. Of the assembled length, 98.6 to 99.9% is anchored into scaffolds, BUSCO completeness ranges from 88.8% on the weakest *H. maculatum* bin to 98.7% on the strongest *O. viciifolia* bin, and the consensus quality value ranges from 59.8 to 66.4 (Supplementary Table S10). The quality value is computed from the error $`k`$-mers, the $`k`$-mers of an assembly that are absent from the reads, and these are concentrated in the short contigs: contigs shorter than 200 kb are 2.5 to 17.9% of a bin's assembled length and carry 29.5 to 74.6% of its error $`k`$-mers, 8 to 52 times as many per megabase as the longer contigs. HapHiC emits chromosome-haplotype clusters and no genome-wide bins, so to compare assemblies its clusters were combined into $`K`$ haplotype sets using the truth assembly, which PolySplit-Auto is never given. The mean BUSCO completeness of those sets is 63.1 to 92.8% across the five genomes, against 94.0 to 98.3% for the PolySplit-Auto bins, and is lower on every genome; their consensus quality is 62.5 to 70.8 (Supplementary Table S10c).
 
 *Control with no Hi-C information.* The total number of contacts in the real Hi-C contact table was counted. That many contacts were then drawn, the two ends of each chosen independently among all unitigs with probability proportional to unitig length. Draws whose two ends fell on the same unitig were discarded, which removed 0.02 to 0.38% of them on the five genomes, and the remaining draws were counted per unitig pair to give the randomised contact table. One random seed was used. The method was then run unchanged from the chromosome grouping onward (Table 3 of the main text).
 
@@ -291,7 +291,7 @@ Read accuracy (%) with a truth label given to reads whose best alignment to the 
 
 *The two tuned constants chosen leave-one-genome-out.* The community size limit and the breaking threshold were chosen on the five benchmark genomes, so each genome was also graded with the two constants chosen without it. The full method was run at twelve settings, the community size limit at 0.25, 0.5, 1 and 2 times the average chromosome length and the breaking threshold at 1.5, 2.5 and 4, and for each genome the setting with the highest mean read accuracy on the other four was applied to it. That setting is a community size limit of 0.5 and a breaking threshold of 4 when any genome other than *M. sativa* is held out. When *M. sativa* is held out, the limits of 0.25 and 0.5 tie at a breaking threshold of 4, with a mean of 84.3% on the other four genomes, and the limit of 0.25 was applied. Read accuracy on the held-out genome is 99.2% on *O. viciifolia*, 94.0% on *M. acuminata*, 81.9% on *M. sativa*, 74.8% on *S. tuberosum* and 69.2% on *H. maculatum*, against 99.2, 92.8, 82.0, 74.6 and 69.2% at the setting used in this paper, a limit of 0.5 and a breaking threshold of 2.5. Over the twelve settings read accuracy spans 95.4 to 99.2% on *O. viciifolia*, 91.9 to 94.0% on *M. acuminata*, 81.7 to 82.0% on *M. sativa*, 74.6 to 74.9% on *S. tuberosum* and 66.3 to 69.3% on *H. maculatum*. On *H. maculatum*, read accuracy is below the 68.6% of C-Phasing at five of the six settings with a limit of 1 or 2, and above it at all six settings with a limit of 0.25 or 0.5.
 
-_[pending]_ *AlBVR2.* The pipeline returns four haplotype bins, each of which assembles into eight scaffold groups, and the four assemblies span 726.9 to 741.5 Mb. Seeded scaffolding, which starts from the method's chromosome groups (Supplementary Section S1.9), anchors 99.1 to 99.5% of each bin's assembled length into scaffold groups, against 83.0 to 89.4% when the same contigs and the same contact data are scaffolded without them. BUSCO completeness is 94.3 to 95.2% and consensus quality 64.5 to 65.5 across the four bins (Supplementary Table S13).} Two baselines were given the same unitigs and the same contact data. C-Phasing, asked for eight chromosome groups of four haplotypes, returns 32 scaffolds of 49 to 115 Mb that together hold 2.81 Gb, or 71.8% of the 3.91 Gb of unitigs (Supplementary Figure S3). HapHiC, asked for 32 clusters, returns no chromosome-scale clusters. Its Markov clustering has an inflation parameter that controls how finely the unitigs are divided, and it places all 2.56 Gb of the unitigs it clusters in one cluster at every inflation from 1.1 to 5.0. Inflation 7.5 is the first setting tested that gives at least 32 clusters, and one of its 34 clusters holds 2.34 Gb, or 91% of the clustered length. At inflation 10 one cluster still holds 1.97 Gb. No inflation passes its cluster-length check, so no scaffolds are written. The same holds when all unitigs enter its clustering (`--Nx 100`), at inflation ranges of 1.1 to 3.0 and of 3.0 to 20.0.
+*AlBVR2.* The pipeline returns four haplotype bins, each of which assembles into eight scaffold groups, and the four assemblies span 805.0 to 827.3 Mb. Seeded scaffolding, which starts from the method's chromosome groups (Supplementary Section S1.9), anchors 99.1 to 99.4% of each bin's assembled length into scaffold groups, against 79.4 to 82.0% when the same contigs and the same contact data are scaffolded without them. _[pending] BUSCO completeness is 94.3 to 95.2% and consensus quality 64.5 to 65.5 across the four bins_ (Supplementary Table S13). Two baselines were given the same unitigs and the same contact data. C-Phasing, asked for eight chromosome groups of four haplotypes, returns 32 scaffolds of 49 to 115 Mb that together hold 2.81 Gb (Supplementary Figure S3), against 3.27 Gb for the four PolySplit-Auto assemblies. It numbers the four scaffolds of each chromosome group separately, so the scaffolds are not linked into genome-wide haplotypes. HapHiC, asked for 32 clusters, returns no chromosome-scale clusters. Its Markov clustering has an inflation parameter that controls how finely the unitigs are divided, and it places all 2.56 Gb of the unitigs it clusters in one cluster at every inflation from 1.1 to 5.0. Inflation 7.5 is the first setting tested that gives at least 32 clusters, and one of its 34 clusters holds 2.34 Gb, or 91% of the clustered length. At inflation 10 one cluster still holds 1.97 Gb. No inflation passes its cluster-length check, so no scaffolds are written. The same holds when all unitigs enter its clustering (`--Nx 100`), at inflation ranges of 1.1 to 3.0 and of 3.0 to 20.0.
 
 *AlBVR2 without the cannot-link term.* AlBVR2 has no truth assembly, so the effect of the cannot-link term was measured as agreement between labellings. Eleven annealing solutions were computed with $`\lambda = 0`$ on the must-link weights and chromosome groups of the method, and compared with its eleven annealing solutions, before selection and the later steps. Two solutions were compared by the share of reads on labelled paths that they put in the same bin, after matching the bins of the two solutions within each chromosome group by the Hungarian algorithm. On average, a solution with $`\lambda = 0`$ and the solution with $`\lambda`$ from the same random seed agree on 59.6% of these reads (57.0 to 62.4% over the eleven seeds). Two solutions of the method agree on 89.3% (88.8 to 90.0% over the 55 pairs), and two solutions with $`\lambda = 0`$ on 95.6% (91.1 to 99.1%). The cannot-link term therefore changes the labelling of AlBVR2 by more than the variation between solutions; without a truth assembly this does not show which labelling is more accurate. _[pending] [Table S14e gives 86.0% for two AlBVR2 solutions from the earlier run; it is replaced with the rest of Table S14.]_
 
@@ -1133,54 +1133,54 @@ In panel a, labelled is the share of unitig graph length that received a haploty
 
 | Bin | Group | Chromosome | Haplotype | Scaffolded (Mb) | Dominant share (%) | Claimed twice |
 |--:|--:|--:|--:|--:|--:|:--|
-| 1 | 1 | 1 | 4 | 93.7 | 93.6 |  |
-| 1 | 2 | 4 | 3 | 63.0 | 62.4 |  |
-| 1 | 3 | 12 | 2 | 61.1 | 89.3 |  |
-| 1 | 4 | 9 | 3 | 60.5 | 53.2 |  |
-| 1 | 5 | 8 | 1 | 57.9 | 44.9 | yes |
-| 1 | 6 | 5 | 4 | 56.5 | 88.0 |  |
-| 1 | 7 | 7 | 3 | 56.1 | 61.2 |  |
-| 1 | 8 | 3 | 3 | 53.4 | 39.4 |  |
-| 1 | 9 | 6 | 3 | 53.3 | 69.7 |  |
-| 1 | 10 | 10 | 2 | 49.1 | 52.0 |  |
-| 1 | 11 | 2 | 1 | 46.3 | 51.1 | yes |
-| 1 | 12 | 11 | 3 | 45.0 | 60.0 |  |
-| 2 | 1 | 1 | 2 | 82.4 | 52.3 |  |
-| 2 | 2 | 4 | 4 | 76.4 | 48.2 |  |
-| 2 | 3 | 8 | 4 | 60.2 | 94.5 |  |
-| 2 | 4 | 6 | 2 | 59.1 | 90.8 |  |
-| 2 | 5 | 12 | 3 | 58.8 | 90.7 |  |
-| 2 | 6 | 9 | 4 | 57.5 | 60.2 |  |
-| 2 | 7 | 7 | 1 | 57.5 | 50.3 |  |
-| 2 | 8 | 3 | 1 | 55.7 | 56.9 |  |
-| 2 | 9 | 5 | 2 | 50.2 | 47.4 |  |
-| 2 | 10 | 11 | 2 | 47.4 | 72.5 |  |
-| 2 | 11 | 2 | 1 | 45.1 | 68.4 | yes |
-| 2 | 12 | 10 | 3 | 44.7 | 58.1 |  |
-| 3 | 1 | 1 | 1 | 84.8 | 66.5 |  |
-| 3 | 2 | 9 | 1 | 73.7 | 87.4 |  |
-| 3 | 3 | 8 | 3 | 64.7 | 82.3 |  |
-| 3 | 4 | 3 | 2 | 61.6 | 37.4 | yes |
-| 3 | 5 | 6 | 1 | 59.6 | 84.2 |  |
-| 3 | 6 | 4 | 2 | 58.2 | 39.2 | yes |
-| 3 | 7 | 12 | 4 | 58.0 | 80.4 |  |
-| 3 | 8 | 7 | 4 | 56.0 | 77.7 |  |
-| 3 | 9 | 2 | 2 | 51.1 | 59.3 |  |
-| 3 | 10 | 5 | 3 | 49.8 | 36.9 |  |
-| 3 | 11 | 10 | 4 | 47.3 | 35.4 |  |
-| 3 | 12 | 11 | 1 | 46.0 | 81.4 |  |
-| 4 | 1 | 1 | 3 | 92.3 | 51.1 |  |
-| 4 | 2 | 9 | 2 | 78.9 | 91.2 |  |
-| 4 | 3 | 12 | 1 | 65.3 | 84.9 |  |
-| 4 | 4 | 4 | 2 | 60.8 | 44.6 | yes |
-| 4 | 5 | 7 | 2 | 57.5 | 77.3 |  |
-| 4 | 6 | 3 | 2 | 55.8 | 53.8 | yes |
-| 4 | 7 | 8 | 1 | 55.6 | 38.1 | yes |
-| 4 | 8 | 6 | 4 | 54.4 | 76.5 |  |
-| 4 | 9 | 11 | 4 | 50.7 | 61.4 |  |
-| 4 | 10 | 5 | 1 | 49.8 | 49.1 |  |
-| 4 | 11 | 10 | 1 | 48.2 | 51.5 |  |
-| 4 | 12 | 2 | 4 | 45.7 | 54.1 |  |
+| 1 | 1 | 1 | 3 | 92.2 | 47.8 |  |
+| 1 | 2 | 9 | 2 | 80.1 | 90.0 |  |
+| 1 | 3 | 3 | 2 | 62.9 | 37.0 | yes |
+| 1 | 4 | 4 | 2 | 60.5 | 40.1 | yes |
+| 1 | 5 | 8 | 4 | 60.3 | 93.5 |  |
+| 1 | 6 | 6 | 1 | 60.2 | 85.4 |  |
+| 1 | 7 | 7 | 2 | 59.1 | 77.0 |  |
+| 1 | 8 | 5 | 4 | 57.2 | 87.2 |  |
+| 1 | 9 | 12 | 4 | 56.4 | 82.3 |  |
+| 1 | 10 | 2 | 2 | 54.5 | 63.7 |  |
+| 1 | 11 | 10 | 4 | 46.7 | 36.7 |  |
+| 1 | 12 | 11 | 1 | 45.8 | 81.6 |  |
+| 2 | 1 | 1 | 1 | 87.4 | 61.5 |  |
+| 2 | 2 | 4 | 3 | 68.8 | 60.8 |  |
+| 2 | 3 | 9 | 4 | 66.7 | 59.4 |  |
+| 2 | 4 | 12 | 3 | 62.7 | 87.2 |  |
+| 2 | 5 | 3 | 3 | 61.8 | 43.0 |  |
+| 2 | 6 | 7 | 3 | 61.1 | 60.9 | yes |
+| 2 | 7 | 8 | 2 | 60.9 | 47.4 | yes |
+| 2 | 8 | 6 | 4 | 57.7 | 76.6 |  |
+| 2 | 9 | 10 | 2 | 53.4 | 47.9 |  |
+| 2 | 10 | 5 | 2 | 50.7 | 37.5 |  |
+| 2 | 11 | 2 | 1 | 50.6 | 67.9 | yes |
+| 2 | 12 | 11 | 3 | 47.4 | 66.0 |  |
+| 3 | 1 | 9 | 1 | 86.3 | 79.5 |  |
+| 3 | 2 | 1 | 2 | 85.1 | 46.9 |  |
+| 3 | 3 | 4 | 2 | 66.2 | 40.8 | yes |
+| 3 | 4 | 12 | 2 | 63.9 | 86.9 |  |
+| 3 | 5 | 8 | 2 | 60.9 | 36.4 | yes |
+| 3 | 6 | 7 | 3 | 60.7 | 43.9 | yes |
+| 3 | 7 | 3 | 1 | 60.0 | 57.5 |  |
+| 3 | 8 | 6 | 3 | 58.2 | 61.6 |  |
+| 3 | 9 | 10 | 1 | 53.5 | 50.1 |  |
+| 3 | 10 | 5 | 1 | 52.7 | 54.0 |  |
+| 3 | 11 | 2 | 1 | 51.6 | 46.5 | yes |
+| 3 | 12 | 11 | 2 | 49.4 | 79.8 |  |
+| 4 | 1 | 1 | 4 | 95.8 | 91.8 |  |
+| 4 | 2 | 4 | 1 | 76.3 | 56.4 |  |
+| 4 | 3 | 9 | 3 | 65.9 | 58.7 |  |
+| 4 | 4 | 12 | 1 | 64.5 | 84.3 |  |
+| 4 | 5 | 8 | 3 | 63.0 | 87.1 |  |
+| 4 | 6 | 6 | 2 | 61.2 | 88.6 |  |
+| 4 | 7 | 7 | 4 | 60.5 | 74.4 |  |
+| 4 | 8 | 3 | 2 | 53.3 | 56.7 | yes |
+| 4 | 9 | 11 | 4 | 52.1 | 58.6 |  |
+| 4 | 10 | 2 | 4 | 50.3 | 57.1 |  |
+| 4 | 11 | 5 | 3 | 50.0 | 37.2 |  |
+| 4 | 12 | 10 | 3 | 46.4 | 69.4 |  |
 
 **H. maculatum**
 
@@ -1223,7 +1223,7 @@ In panel a, labelled is the share of unitig graph length that received a haploty
 | *O. viciifolia* | 28 | 28 | 28 | 100.0% | 0 | 0.0% |
 | *M. acuminata* | 33 | 33 | 33 | 100.0% | 0 | 0.0% |
 | *M. sativa* | 32 | 32 | 32 | 100.0% | 0 | 0.0% |
-| *S. tuberosum* | 48 | 48 | _[pending] 44_ | _[pending] 91.7%_ | _[pending] 4_ | _[pending] 0.0%_ |
+| *S. tuberosum* | 48 | 48 | 43 | 89.6% | 5 | 0.0% |
 | *H. maculatum* | 29 | 32 | 28 | 87.5% | 1 | 0.0% |
 
 **(d) Recovered chromosome-haplotypes in the read assignment under the majority rule, and for the control with no Hi-C information**
@@ -1267,10 +1267,10 @@ $`CK`$ is the number of distinct chromosome-haplotypes, each of which a perfect 
 | 3 | 8 | 731.7 | 1.90 | 94.15 | 24 | 99.9 | 90.47 | 4.74 | 95.2 | 59.95 |
 | 4 | 8 | 708.3 | 1.64 | 91.10 | 32 | 99.9 | 90.52 | 4.39 | 94.9 | 59.76 |
 | **S. tuberosum** |  |  |  |  |  |  |  |  |  |  |
-| 1 | 12 | 738.2 | 4.36 | 60.23 | 70 | 99.7 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
-| 2 | 12 | 732.1 | 1.33 | 61.08 | 91 | 99.6 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
-| 3 | 12 | 751.0 | 1.43 | 60.76 | 77 | 99.7 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
-| 4 | 12 | 742.0 | 3.12 | 61.24 | 82 | 99.7 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
+| 1 | 12 | 738.2 | 4.36 | 60.23 | 70 | 99.7 | 87.86 | 3.06 | 90.9 | 62.46 |
+| 2 | 12 | 732.1 | 1.33 | 61.08 | 91 | 99.6 | 90.67 | 5.63 | 96.3 | 61.82 |
+| 3 | 12 | 751.0 | 1.43 | 60.76 | 77 | 99.7 | 89.73 | 5.48 | 95.2 | 61.65 |
+| 4 | 12 | 742.0 | 3.12 | 61.24 | 82 | 99.7 | 89.78 | 3.70 | 93.5 | 62.52 |
 | **H. maculatum** |  |  |  |  |  |  |  |  |  |  |
 | 1 | 8 | 399.1 | 6.22 | 47.39 | 17 | 99.9 | 73.49 | 23.35 | 96.8 | 63.90 |
 | 2 | 7 | 332.6 | 10.97 | 43.94 | 27 | 99.2 | 76.85 | 11.94 | 88.8 | 63.65 |
@@ -1678,18 +1678,18 @@ Each truth-labelled read falls in the 100 kb window of its own truth haplotype t
 
 | Quantity | AlBVR2 |
 |:--|:--|
-| Uncollapsed unitigs | 12,350 |
-| Paths | 7,507 |
+| Uncollapsed and low-depth unitigs in paths | 35,097 |
+| Paths | 31,161 |
 | Chromosome groups | 8 |
-| Weight $`\lambda`$ of $`R`$ | 0.156946 |
-| Paths labelled | 7,308 |
+| Weight $`\lambda`$ of $`R`$ | 0.211689 |
+| Paths labelled | 28,783 |
 | Reads recruited to a unitig | 10,402,117 |
-| Long reads given a bin | 8,452,097 |
+| Long reads given a bin | 10,219,325 |
 | Collapsed unitigs | 1,170 |
-| Collapsed unitigs binned | 864 |
-| Reads added by binning them | 716,209 |
+| Collapsed unitigs binned | 885 |
+| Reads added by binning them | 722,621 |
 
-AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $`K`$, ploidy; $`C`$, chromosome number; N50, length-weighted median read length. Haploid read depth $`d`$ is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. Hi-C alignments retained counts read ends at mapping quality 20 or more. Collapsed unitigs binned are those given at least one bin, and the reads added by binning them are the reads on those unitigs. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $`\lambda`$ is the weight of the cannot-link evidence. _[pending] [To be replaced when AlBVR2 is rerun with the current steps.]_
+AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye' line of the five-genome benchmark. No haplotype-resolved assembly of this individual exists, so no read accuracy is reported for it. $`K`$, ploidy; $`C`$, chromosome number; N50, length-weighted median read length. Haploid read depth $`d`$ is the depth of one haplotype estimated from the unitig depth distribution. Collapsed unitig length is the share of unitig graph length at copy number two or more. Hi-C alignments retained counts read ends at mapping quality 20 or more. Collapsed unitigs binned are those given at least one bin, and the reads added by binning them are the reads on those unitigs. A path is a chain of uncollapsed and low-depth unitigs joined across unambiguous links. $`\lambda`$ is the weight of the cannot-link evidence.
 
 <a id="table-s13"></a>
 
@@ -1699,21 +1699,21 @@ AlBVR2 is a second *Medicago sativa* individual, distinct from the `Xinjiangdaye
 
 | Bin | Groups | Total (Mb) | N50 (Mb) contig | N50 (Mb) scaffold | Scaffolds | Anchored (%) | BUSCO (%) single | BUSCO (%) duplicated | BUSCO (%) complete | QV |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 1 | 8 | 726.9 | 2.88 | 91.47 | 35 | 99.5 | 89.68 | 4.64 | 94.3 | 64.97 |
-| 2 | 8 | 741.5 | 3.00 | 94.49 | 37 | 99.1 | 90.52 | 4.64 | 95.2 | 65.47 |
-| 3 | 8 | 739.6 | 2.92 | 96.26 | 27 | 99.5 | 90.97 | 4.20 | 95.2 | 64.58 |
-| 4 | 8 | 734.5 | 2.68 | 91.59 | 34 | 99.5 | 90.08 | 4.34 | 94.4 | 64.50 |
+| 1 | 8 | 805.0 | 2.39 | 102.85 | 155 | 99.4 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
+| 2 | 8 | 827.3 | 2.51 | 104.41 | 183 | 99.2 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
+| 3 | 8 | 812.8 | 2.79 | 103.21 | 204 | 99.1 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
+| 4 | 8 | 825.4 | 2.61 | 106.85 | 169 | 99.3 | _[pending] --_ | _[pending] --_ | _[pending] --_ | _[pending] --_ |
 
 **(b) Scaffolding seeded with the chromosome groups against scaffolding de novo**
 
 | Bin | Scaffold groups, de novo | Anchored (%), de novo | Scaffold groups, seeded | Anchored (%), seeded |
 |--:|--:|--:|--:|--:|
-| 1 | 8 | 89.4 | 8 | 99.5 |
-| 2 | 8 | 86.5 | 8 | 99.1 |
-| 3 | 8 | 83.0 | 8 | 99.5 |
-| 4 | 8 | 89.1 | 8 | 99.5 |
+| 1 | 8 | 79.4 | 8 | 99.4 |
+| 2 | 8 | 81.4 | 8 | 99.2 |
+| 3 | 8 | 80.6 | 8 | 99.1 |
+| 4 | 8 | 82.0 | 8 | 99.3 |
 
-Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Total is the assembled length, and N50 is the length-weighted median length of the contigs or of the scaffolds. Scaffolds is the number of sequences in the scaffolded assembly, which are the scaffold groups and the contigs left unanchored. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the clustering HapHiC itself selects when all contigs enter its clustering (`--Nx 100`) and its inflation range is set to 3.0 to 20.0 in steps of 0.5. _[pending] [To be replaced when AlBVR2 is rerun with the current steps.]_
+Bin is the haplotype bin, in the order the method emits them. Groups is the number of scaffold groups the bin yielded, and the anchored fraction is read together with it. Total is the assembled length, and N50 is the length-weighted median length of the contigs or of the scaffolds. Scaffolds is the number of sequences in the scaffolded assembly, which are the scaffold groups and the contigs left unanchored. Anchored is the share of assembled length placed into a scaffold group. BUSCO single, duplicated and complete are percentages of embryophyta_odb12 on the final scaffolds, with complete the sum of the first two. QV is the Merqury quality value computed on the contigs. In panel b both arms receive the identical bin contigs and the identical Hi-C alignment and both are asked for eight groups, and they differ only in whether HapHiC is given the chromosome groups of stage B as its starting partition. The de novo columns show the clustering HapHiC itself selects when all contigs enter its clustering (`--Nx 100`) and its inflation range is set to 3.0 to 20.0 in steps of 0.5.
 
 <a id="table-s14"></a>
 
@@ -1800,13 +1800,13 @@ Read accuracy (%) of the truth-labelled reads in each identity stratum, where a 
 
 **Supplementary Figure S2. Hi-C contact maps of the four AlBVR2 haplotype bins.**
 
-Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. The x axis is position along the eight scaffold groups in Mb and the y axis names the groups; grey lines mark the boundaries between groups, and colour is the Knight-Ruiz (KR) normalised (Knight and Ruiz, 2013) contact count in 1 Mb windows, on the scale of that panel's own colour bar. _[pending] [To be replaced when AlBVR2 is rerun with the current steps.]_
+Each panel is one AlBVR2 haplotype bin, scaffolded with the chromosome groups, which is the seeded arm of Supplementary Table S13. The x axis is position along the eight scaffold groups in Mb and the y axis names the groups; grey lines mark the boundaries between groups, and colour is the Knight-Ruiz (KR) normalised (Knight and Ruiz, 2013) contact count in 1 Mb windows, on the scale of that panel's own colour bar.
 
 ![FigS3_albvr2_cphasing_contact_map](supplementary/figures/FigS3_albvr2_cphasing_contact_map.png)
 
 **Supplementary Figure S3. Hi-C contact map of the 32 scaffolds that C-Phasing returns on AlBVR2.**
 
-C-Phasing was given the AlBVR2 unitigs and asked for eight chromosome groups of four haplotypes (Supplementary Table S3). The x axis is position along the 32 scaffolds in Mb and the y axis names them as C-Phasing does, by chromosome group and haplotype; grey lines mark the boundaries between scaffolds, and colour is the KR normalised contact count in 1 Mb windows, as in Supplementary Figure S2. The scaffolds hold 71.8% of the unitig length. HapHiC writes no scaffolds on AlBVR2 (Supplementary Section S2), so it has no contact map.
+C-Phasing was given the AlBVR2 unitigs and asked for eight chromosome groups of four haplotypes (Supplementary Table S3). The x axis is position along the 32 scaffolds in Mb and the y axis names them as C-Phasing does, by chromosome group and haplotype; grey lines mark the boundaries between scaffolds, and colour is the KR normalised contact count in 1 Mb windows, as in Supplementary Figure S2. The scaffolds hold 2.81 Gb, and their haplotype numbers are not matched between chromosome groups. HapHiC writes no scaffolds on AlBVR2 (Supplementary Section S2), so it has no contact map.
 
 ## References
 
