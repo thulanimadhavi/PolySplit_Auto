@@ -20,6 +20,7 @@ SAMBLASTER=${SAMBLASTER:-samblaster}
 TH=${THREADS:-${TH:-16}}
 HIC_PAIRS=${HIC_PAIRS:-}   # optional cap on Hi-C pairs; empty = all
 PY=${PY:-python3}
+MINCTG=${MINCTG:-200000}   # contigs shorter than this are not scaffolded
 
 miss=
 for t in "$HIFIASM" "$MINIMAP2" "$SEQKIT" "$SAMTOOLS" "$BWA" "$SAMBLASTER"; do
@@ -98,12 +99,20 @@ for p in $(seq 1 "$K"); do
   D=$OUT/scaffold_$p; mkdir -p "$D"; cd "$D"
   [ -s build/scaffolds.fa ] && { echo "[11] bin $p already scaffolded" >> "$L"; cd "$OUT"; continue; }
 
-  [ -s ref.fa ] || { cp $OUT/bin$p.fa ref.fa; $SAMTOOLS faidx ref.fa; }
   [ -s $OUT/bin$p.hic.bam ] || { echo "[11] bin $p ABORT no Hi-C bam" >> "$L"; cd "$OUT"; continue; }
+  if [ ! -s ref.fa.fai ]; then
+    awk -v m=$MINCTG '$2>=m{print $1}' $OUT/bin$p.fa.fai > keep.txt
+    $SAMTOOLS faidx $OUT/bin$p.fa -r keep.txt > ref.fa && $SAMTOOLS faidx ref.fa
+  fi
+  if [ ! -s hic.bam ]; then
+    $SAMTOOLS view -h $OUT/bin$p.hic.bam | awk -v K=keep.txt 'BEGIN{FS=OFS="\t"; while((getline l < K)>0) k[l]=1}
+      /^@SQ/{n=substr($2,4); if(n in k) print; next} /^@/{print; next} ($3 in k) && ($7=="=" || ($7 in k))' \
+      | $SAMTOOLS view -b -o hic.bam.tmp - && mv -f hic.bam.tmp hic.bam
+  fi
 
   if [ ! -s links/HT_links.pkl ]; then
     mkdir -p links && cd links
-    $HAPHIC/haphic cluster ../ref.fa $OUT/bin$p.hic.bam $NCHR --skip_clustering --threads 8 > cluster.log 2>&1
+    $HAPHIC/haphic cluster ../ref.fa ../hic.bam $NCHR --skip_clustering --threads 8 > cluster.log 2>&1
     echo "[11] bin $p cluster rc=$? $(date '+%F %T')" >> "$L"
     cd "$D"
   fi
@@ -132,7 +141,7 @@ for p in $(seq 1 "$K"); do
   [ $rc -eq 0 ] || { cd "$OUT"; continue; }
 
   mkdir -p build && cd build
-  $HAPHIC/haphic build ../ref.fa ../ref.fa $OUT/bin$p.hic.bam ../sort/*.tour > build.log 2>&1
+  $HAPHIC/haphic build ../ref.fa ../ref.fa ../hic.bam ../sort/*.tour > build.log 2>&1
   echo "[11] bin $p build rc=$? $(date '+%F %T')" >> "$L"; cd "$D"
 
   if [ -s build/scaffolds.agp ]; then
@@ -144,7 +153,7 @@ for p in $(seq 1 "$K"); do
     G=$(seq 1 $NCHR | awk '{printf "%sgroup%d", (NR>1?",":""), $1}')
     $HAPHIC/haphic plot --threads 8 --specified_scaffolds "$G" --normalization KR \
       --bin_size 1000 --output_format png --prefix bin${p}_ \
-      ../build/scaffolds.agp $OUT/bin$p.hic.bam > plot.log 2>&1
+      ../build/scaffolds.agp ../hic.bam > plot.log 2>&1
     echo "[11] bin $p map rc=$? $(date '+%F %T')" >> "$L"; cd "$D"
   fi
   cd "$OUT"
